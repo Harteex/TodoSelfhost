@@ -1,0 +1,29 @@
+# Decoded app (Microsoft's code; made by scripts/setup.ps1) and its Java view
+/app/
+/jadx-out/
+
+# Tools, original APKs, build outputs
+/.tools/
+*.apk
+*.idsig
+/dist/
+/build/
+patches-src/build/
+
+# Signing key and its password
+*.jks
+*.keystore
+keystore.pass
+
+# Traffic captures (contain tokens)
+/captures/
+
+__pycache__/
+*.bak
+
+# .NET server build output and local databases
+server/**/bin/
+server/**/obj/
+*.db
+*.db-shm
+*.db-wal

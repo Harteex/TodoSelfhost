@@ -1,0 +1,2460 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 31dde22..769a286 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -1,5 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" package="com.microsoft.todos" platformBuildVersionCode="36" platformBuildVersionName="16">
++<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" package="com.harteex.todos" platformBuildVersionCode="36" platformBuildVersionName="16">
++    <!-- PATCH: own package name (com.harteex.todos) so it installs next to the official app; also renamed the
++         two provider authorities and the DYNAMIC_RECEIVER permission below. Component class names are unchanged. -->
+     <uses-permission android:name="android.permission.INTERNET"/>
+     <uses-permission android:name="android.permission.GET_ACCOUNTS"/>
+     <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
+@@ -92,8 +94,8 @@
+         </intent>
+     </queries>
+     <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"/>
+-    <permission android:name="com.microsoft.todos.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
+-    <uses-permission android:name="com.microsoft.todos.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
++    <permission android:name="com.harteex.todos.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
++    <uses-permission android:name="com.harteex.todos.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+     <uses-permission android:name="android.permission.NFC"/>
+     <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
+     <uses-feature android:name="android.hardware.nfc" android:required="false"/>
+@@ -257,7 +259,7 @@
+             </intent-filter>
+             <meta-data android:name="android.service.quicksettings.META_DATA_ACTIVE_TILE" android:value="true"/>
+         </service>
+-        <provider android:authorities="com.microsoft.todos.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="androidx.core.content.FileProvider">
++        <provider android:authorities="com.harteex.todos.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="androidx.core.content.FileProvider">
+             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/provider_paths"/>
+         </provider>
+         <receiver android:exported="true" android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver" android:permission="com.google.android.c2dm.permission.SEND">
+@@ -311,7 +313,8 @@
+         <activity android:exported="false" android:multiprocess="true" android:name="com.microsoft.intune.mam.client.app.offline.OfflineInstallCompanyPortalDialogActivity" android:theme="@style/MAMDialogTheme"/>
+         <activity android:exported="false" android:name="com.microsoft.intune.mam.client.app.offline.OfflineNotifyWipeActivity"/>
+         <activity android:exported="false" android:label="ComplianceBlock" android:name="com.microsoft.intune.mam.client.app.startup.MAMComplianceBlockActivity"/>
+-        <service android:enabled="true" android:exported="true" android:name="com.microsoft.tokenshare.TokenSharingService">
++        <!-- PATCH: TokenShare service off. Other (Microsoft) apps could otherwise ask it for our account and refresh token. -->
++        <service android:enabled="false" android:exported="false" android:name="com.microsoft.tokenshare.TokenSharingService">
+             <intent-filter>
+                 <action android:name="com.microsoft.tokenshare.TokenSharingService"/>
+             </intent-filter>
+@@ -364,7 +367,7 @@
+                 <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS"/>
+             </intent-filter>
+         </receiver>
+-        <provider android:authorities="com.microsoft.todos.firebaseinitprovider" android:directBootAware="true" android:exported="false" android:initOrder="100" android:name="com.google.firebase.provider.FirebaseInitProvider"/>
++        <provider android:authorities="com.harteex.todos.firebaseinitprovider" android:directBootAware="true" android:exported="false" android:initOrder="100" android:name="com.google.firebase.provider.FirebaseInitProvider"/>
+         <receiver android:directBootAware="false" android:enabled="true" android:exported="true" android:name="androidx.profileinstaller.ProfileInstallReceiver" android:permission="android.permission.DUMP">
+             <intent-filter>
+                 <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE"/>
+diff --git a/apktool.yml b/apktool.yml
+index 93fefe8..193c689 100644
+--- a/apktool.yml
++++ b/apktool.yml
+@@ -7,7 +7,7 @@ sdkInfo:
+   minSdkVersion: 26
+   targetSdkVersion: 36
+ versionInfo:
+-  versionCode: 1032
++  versionCode: 11032
+   versionName: 2.178.1030.02
+ resourcesInfo:
+   packageId: 127
+diff --git a/res/layout/sign_in_view.xml b/res/layout/sign_in_view.xml
+index 40a4f6a..1e2f475 100644
+--- a/res/layout/sign_in_view.xml
++++ b/res/layout/sign_in_view.xml
+@@ -2,8 +2,11 @@
+ <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent"
+   xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+     <com.microsoft.todos.view.MultilineEditText android:id="@id/email_phone_edit_text" android:layout_height="36.0dp" android:layout_marginTop="16.0dp" android:hint="@string/label_login_input_hint" android:layout_alignParentTop="true" android:layout_marginStart="40.0dp" android:layout_marginEnd="40.0dp" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" style="@style/SignInInputField.EmailPhone" />
+-    <Button android:textSize="@dimen/text_size_big" android:id="@id/sign_in_button" android:layout_marginTop="8.0dp" android:text="@string/button_log_in" android:textAllCaps="false" android:layout_marginStart="36.0dp" android:layout_marginEnd="36.0dp" app:layout_constraintEnd_toEndOf="@id/email_phone_edit_text" app:layout_constraintStart_toStartOf="@id/email_phone_edit_text" app:layout_constraintTop_toBottomOf="@id/email_phone_edit_text" style="@style/ToDo.Button.Colored.Attention.SignIn" />
++    <!-- PATCH: server per account (address of the To Do server, checked in com.harteex.todos.Server; sign-in button moved below it) -->
++    <com.microsoft.todos.view.MultilineEditText android:id="@id/server_edit_text" android:layout_height="36.0dp" android:layout_marginTop="8.0dp" android:hint="@string/server_hint" android:inputType="textUri" android:imeOptions="actionDone|flagNoExtractUi" android:layout_marginStart="40.0dp" android:layout_marginEnd="40.0dp" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/email_phone_edit_text" style="@style/SignInInputField.EmailPhone" />
++    <Button android:textSize="@dimen/text_size_big" android:id="@id/sign_in_button" android:layout_marginTop="8.0dp" android:text="@string/button_log_in" android:textAllCaps="false" android:layout_marginStart="36.0dp" android:layout_marginEnd="36.0dp" app:layout_constraintEnd_toEndOf="@id/email_phone_edit_text" app:layout_constraintStart_toStartOf="@id/email_phone_edit_text" app:layout_constraintTop_toBottomOf="@id/server_edit_text" style="@style/ToDo.Button.Colored.Attention.SignIn" />
+     <com.microsoft.todos.view.CustomTextView android:textColor="@color/primary_text" android:id="@id/text_description" android:layout_width="match_parent" android:layout_marginStart="40.0dp" android:layout_marginEnd="40.0dp" app:layout_constraintEnd_toEndOf="@id/email_phone_edit_text" app:layout_constraintStart_toStartOf="@id/email_phone_edit_text" app:layout_constraintTop_toBottomOf="@id/sign_in_button" app:textResizeEnabled="false" style="@style/SigInText.SignInDescription" />
+     <ProgressBar android:id="@id/progress_bar" android:visibility="visible" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/text_description" style="@style/SignInProgressBar" />
+-    <com.microsoft.todos.view.CustomTextView android:id="@id/signup_button" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" style="@style/SignUpButton" />
++    <!-- PATCH: hide the "Don't have a Microsoft account?" sign-up link (SignInFragment.G5 no longer shows it) -->
++    <com.microsoft.todos.view.CustomTextView android:id="@id/signup_button" android:visibility="gone" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" style="@style/SignUpButton" />
+ </androidx.constraintlayout.widget.ConstraintLayout>
+diff --git a/res/menu/tasks_view_menu.xml b/res/menu/tasks_view_menu.xml
+index ce0f4f0..dae7e0d 100644
+--- a/res/menu/tasks_view_menu.xml
++++ b/res/menu/tasks_view_menu.xml
+@@ -8,6 +8,8 @@
+     <item android:icon="@drawable/ic_shortcut_24" android:id="@id/action_shortcut" android:title="@string/button_add_list_homescreen_shortcut" app:showAsAction="never" />
+     <item android:icon="@drawable/ic_theme_24" android:id="@id/action_change_theme" android:title="@string/button_choose_theme" app:showAsAction="never" />
+     <item android:icon="@drawable/ic_completed_24" android:id="@id/action_show_completed_tasks" android:title="@string/label_show_completed_todos" app:showAsAction="never" />
++    <!-- PATCH: clear completed (visibility + click handled in com.harteex.todos.ClearCompleted) -->
++    <item android:icon="@drawable/ic_delete_24" android:id="@id/action_clear_completed" android:title="@string/clear_completed_title" android:visible="false" app:showAsAction="never" />
+     <item android:icon="@drawable/ic_send_24" android:id="@id/action_send" android:title="@string/button_send" app:showAsAction="never" />
+     <item android:icon="@drawable/ic_duplicate_24" android:id="@id/action_duplicate" android:title="@string/actionbar_duplicate_list" app:showAsAction="never" />
+     <item android:icon="@drawable/ic_print_24" android:id="@id/action_print" android:title="@string/button_print_list" app:showAsAction="never" />
+diff --git a/res/values-af/strings.xml b/res/values-af/strings.xml
+index 543d2b8..3464998 100644
+--- a/res/values-af/strings.xml
++++ b/res/values-af/strings.xml
+@@ -570,7 +570,7 @@
+     <string name="label_loading">Laai tans...</string>
+     <string name="label_loading_shared_list">Kry tans lys gereed...</string>
+     <string name="label_logging_out_hint">Ons sinchroniseer gou tans jou finale veranderinge. Hoop jy het ’n produktiewe dag!</string>
+-    <string name="label_login_input_hint">E-pos of foonnommer</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Ons teken jou veilig uit die toepassing uit. Dit kan dalk ’n oomblik neem. Dankie vir jou geduld</string>
+     <string name="label_mark_as_important">Merk as belangrik</string>
+     <string name="label_mark_as_normal">Verwyder belangrikheid</string>
+@@ -1186,7 +1186,7 @@
+     <string name="settings_version">Weergawe</string>
+     <string name="share_link_subject_line">Sluit asseblief aan by gedeelde lys \"%1$s\" deur \"%2$s\" in %3$s</string>
+     <string name="sign_out_warning">Wanneer jy uitteken, sal ons jou rekening op hierdie toestel vergeet totdat jy weer aanmeld.</string>
+-    <string name="signin_label_microsoft">Meld aan met ’n werk-, skool- of Microsoft-rekening.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Taak is vir %s dae oorgeslaan</string>
+     <string name="smart_list_all">Alles</string>
+     <string name="smart_list_assigned_to_me">Toegeken aan my</string>
+diff --git a/res/values-am/strings.xml b/res/values-am/strings.xml
+index f12452a..df994ce 100644
+--- a/res/values-am/strings.xml
++++ b/res/values-am/strings.xml
+@@ -565,7 +565,7 @@
+     <string name="label_loading">በመጫን ላይ...</string>
+     <string name="label_loading_shared_list">ዝርዝሩን ዝግጁ በማድረግ ላይ…</string>
+     <string name="label_logging_out_hint">የመጨረሻዎቹን ለውጦችዎን በማስቀመጥ ላይ። ምርታማ ቀን እንደነበረዎ ተስፋ እናደርጋለን።</string>
+-    <string name="label_login_input_hint">ኢሜይል ወይም ስልክ ቁጥር</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">ደህንነቱ በተጠበቀ መልኩ ከመተግበሪያው እያስወጣን ነው። ይህ ትንሽ ጊዜ ሊወስድ ይችላል። ስለትግስትዎ አናመሰግናልን</string>
+     <string name="label_mark_as_important">አስፈላጊ እንደሆነ ምልክት አድርግ</string>
+     <string name="label_mark_as_normal">አስፈላጊነትን አስወግድ</string>
+@@ -1173,7 +1173,7 @@
+     <string name="settings_version">ስሪት</string>
+     <string name="share_link_subject_line">እባክዎ በ %3$s ውስጥ በ \"%2$s\" የተጋራ ዝርዝርን \"%1$s\" ይቀላቀሉ</string>
+     <string name="sign_out_warning">ከመለያዎ በሚወጡ ጊዜ ተመልሰው በመለያ እስከሚገቡ ድረስ በዚህ መሳሪያ ላይ መለያዎን እንረሳለን።</string>
+-    <string name="signin_label_microsoft">በስራ፣ በትምህርት ቤት፣ ወይም በMicrosoft መለያ ይግቡ።</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">ተግባር ለ %s ቀናት ተዘልሏል</string>
+     <string name="smart_list_all">ሁሉም</string>
+     <string name="smart_list_assigned_to_me">ለኔ የተመደበ</string>
+diff --git a/res/values-ar/strings.xml b/res/values-ar/strings.xml
+index 6e59a7d..7a5bdad 100644
+--- a/res/values-ar/strings.xml
++++ b/res/values-ar/strings.xml
+@@ -578,7 +578,7 @@
+     <string name="label_loading">جارٍ التحميل...</string>
+     <string name="label_loading_shared_list">تجهيز القائمة...</string>
+     <string name="label_logging_out_hint">تتم الآن مزامنة التغييرات النهائية. نتمنى أن يومك كان مثمراً!</string>
+-    <string name="label_login_input_hint">البريد الإلكتروني أو رقم الهاتف</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">نقوم بتسجيل خروجك من التطبيق بأمان. قد يستغرق هذا لحظة. شكرا لك على صبرك</string>
+     <string name="label_mark_as_important">وضع علامة كهام</string>
+     <string name="label_mark_as_normal">إزالة الأهمية</string>
+@@ -1198,7 +1198,7 @@
+     <string name="settings_version">الإصدار</string>
+     <string name="share_link_subject_line">الرجاء الانضمام إلى القائمة المشتركة %1$s التي أنشأها %2$s في %3$s</string>
+     <string name="sign_out_warning">عندما تسجّل الخروج سوف ننسى حسابك على هذا الجهاز حتى تسجّل الدخول مرة أخرى.</string>
+-    <string name="signin_label_microsoft">سجّل الدخول باستخدام حساب العمل أو المؤسسة التعليمية أو حساب Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">تم تخطي المهمة لمدة %s من الأيام</string>
+     <string name="smart_list_all">الكل</string>
+     <string name="smart_list_assigned_to_me">المعين إليّ</string>
+diff --git a/res/values-az/strings.xml b/res/values-az/strings.xml
+index 9828b7c..20145b7 100644
+--- a/res/values-az/strings.xml
++++ b/res/values-az/strings.xml
+@@ -568,7 +568,7 @@
+     <string name="label_loading">Yüklənir...</string>
+     <string name="label_loading_shared_list">Siyahı hazırlanır...</string>
+     <string name="label_logging_out_hint">İndicə ən son dəyişiklikləriniz sinxronlaşdırılır. Ümid edirik ki, gününüz səmərəli keçdi!</string>
+-    <string name="label_login_input_hint">E-poçt və ya telefon nömrəsi</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Sizi proqramdan təhlükəsiz şəkildə çıxarırıq. Bu bir an çəkə bilər. Səbr etdiyiniz üçün təşəkkürlər</string>
+     <string name="label_mark_as_important">Vacib kimi işarələyin</string>
+     <string name="label_mark_as_normal">Vacibi silin</string>
+@@ -1178,7 +1178,7 @@
+     <string name="settings_version">Versiya</string>
+     <string name="share_link_subject_line">%1$s ünvanında \"%2$s\" tərəfindən \"%3$s\" paylaşılmış siyahıya qoşulun</string>
+     <string name="sign_out_warning">Siz çıxanda, yenidən daxil olmayana kimi bu cihazda hesabınızı unudacağıq.</string>
+-    <string name="signin_label_microsoft">İş, məktəb və ya Microsoft hesabı ilə daxil olun.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Tapşırıq %s günlük ötürüldü</string>
+     <string name="smart_list_all">Hamısı</string>
+     <string name="smart_list_assigned_to_me">Mənə təyin olundu</string>
+diff --git a/res/values-be/strings.xml b/res/values-be/strings.xml
+index 9991c1e..2861705 100644
+--- a/res/values-be/strings.xml
++++ b/res/values-be/strings.xml
+@@ -568,7 +568,7 @@
+     <string name="label_loading">Загружаецца...</string>
+     <string name="label_loading_shared_list">Падрыхтоўка спіса...</string>
+     <string name="label_logging_out_hint">Мы сінхранізуем вашыя канчатковыя змены. Спадзяёмся, вы мелі прадукцыйны дзень!</string>
+-    <string name="label_login_input_hint">Адрас электроннай пошты або нумар тэлефона</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">We are securely logging you out of the app. This may take a moment. Thank you for your patience</string>
+     <string name="label_mark_as_important">Пазначыць як важнае</string>
+     <string name="label_mark_as_normal">Выдаліць метку аб важнасці</string>
+@@ -1140,7 +1140,7 @@
+     <string name="settings_version">Версія</string>
+     <string name="share_link_subject_line">Далучыцеся да сумеснага спіса «%1$s», створанага карыстальнікам %2$s праз %3$s</string>
+     <string name="sign_out_warning">Калі вы выйдзеце, мы забудзем ваш уліковы запіс на гэтай прыладзе, пакуль вы не ўвойдзеце зноў.</string>
+-    <string name="signin_label_microsoft">Увайдзіце праз уліковы запіс Microsoft, працоўны або школьны ўліковы запіс.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Task skipped for %s days</string>
+     <string name="smart_list_all">All</string>
+     <string name="smart_list_assigned_to_me">Прызначана вам</string>
+diff --git a/res/values-bg/strings.xml b/res/values-bg/strings.xml
+index c2003dc..ed65d70 100644
+--- a/res/values-bg/strings.xml
++++ b/res/values-bg/strings.xml
+@@ -578,7 +578,7 @@
+     <string name="label_loading">Зареждане...</string>
+     <string name="label_loading_shared_list">Подготвяне на списъка...</string>
+     <string name="label_logging_out_hint">Само синхронизираме вашите последни промени. Надяваме се, че денят ви е бил продуктивен!</string>
+-    <string name="label_login_input_hint">Имейл или телефонен номер</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">В момента ви изписваме безопасно от приложението. Това може да отнеме малко време. Благодарим ви за търпението</string>
+     <string name="label_mark_as_important">Маркирай като важна</string>
+     <string name="label_mark_as_normal">Премахване на важност</string>
+@@ -1198,7 +1198,7 @@
+     <string name="settings_version">Версия</string>
+     <string name="share_link_subject_line">Присъединете се към споделения списък %1$s от %2$s в %3$s</string>
+     <string name="sign_out_warning">Когато излезете, ще забравим акаунта ви на това устройство, докато не влезете отново.</string>
+-    <string name="signin_label_microsoft">Влизане със служебен акаунт, учебен акаунт или акаунт в Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Задачата е пропусната в продължение на %s дни</string>
+     <string name="smart_list_all">Всички</string>
+     <string name="smart_list_assigned_to_me">Възложени на мен</string>
+diff --git a/res/values-bn-rBD/strings.xml b/res/values-bn-rBD/strings.xml
+index 47e5cc1..f5acf2a 100644
+--- a/res/values-bn-rBD/strings.xml
++++ b/res/values-bn-rBD/strings.xml
+@@ -500,7 +500,7 @@
+     <string name="label_loading">Loading...</string>
+     <string name="label_loading_shared_list">Getting list ready...</string>
+     <string name="label_logging_out_hint">We’re just syncing your final changes. Hope you had a productive day!</string>
+-    <string name="label_login_input_hint">Email or phone number</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">We are securely logging you out of the app. This may take a moment. Thank you for your patience</string>
+     <string name="label_mark_as_important">Mark as important</string>
+     <string name="label_mark_as_normal">Remove importance</string>
+@@ -1062,7 +1062,7 @@
+     <string name="settings_version">Version</string>
+     <string name="share_link_subject_line">Please join shared list \"%1$s\" by \"%2$s\" in %3$s</string>
+     <string name="sign_out_warning">"When you sign out we'll forget your account on this device until you sign in again."</string>
+-    <string name="signin_label_microsoft">Sign in with a work, school, or Microsoft account.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Task skipped for %s days</string>
+     <string name="smart_list_all">All</string>
+     <string name="smart_list_assigned_to_me">Assigned to me</string>
+diff --git a/res/values-ca/strings.xml b/res/values-ca/strings.xml
+index bda580c..4ab9b0d 100644
+--- a/res/values-ca/strings.xml
++++ b/res/values-ca/strings.xml
+@@ -573,7 +573,7 @@
+     <string name="label_loading">"S'està carregant..."</string>
+     <string name="label_loading_shared_list">"S'està preparant la llista..."</string>
+     <string name="label_logging_out_hint">"S'estan sincronitzant els últims canvis que has fet. Esperem que hagis tingut un dia productiu!"</string>
+-    <string name="label_login_input_hint">Adreça electrònica o número de telèfon</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">"Estem tancant la teva sessió de l'aplicació de manera segura. Això pot tardar un moment. Gràcies per la paciència."</string>
+     <string name="label_mark_as_important">Marca com a important</string>
+     <string name="label_mark_as_normal">Suprimeix la importància</string>
+@@ -1185,7 +1185,7 @@
+     <string name="settings_version">Versió</string>
+     <string name="share_link_subject_line">Uneix-te a la llista compartida %1$s creada per %2$s amb el %3$s</string>
+     <string name="sign_out_warning">"Quan tanquis la sessió, el teu compte s'oblidarà en aquest dispositiu fins que tornis a iniciar la sessió."</string>
+-    <string name="signin_label_microsoft">Inicia la sessió amb un compte Microsoft, laboral o acadèmic.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">"S'ha omès la tasca durant %s dies"</string>
+     <string name="smart_list_all">Totes</string>
+     <string name="smart_list_assigned_to_me">Assignades al meu usuari</string>
+diff --git a/res/values-cs/strings.xml b/res/values-cs/strings.xml
+index 8586ee7..f6f3eba 100644
+--- a/res/values-cs/strings.xml
++++ b/res/values-cs/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">Načítání…</string>
+     <string name="label_loading_shared_list">Připravuje se seznam...</string>
+     <string name="label_logging_out_hint">Synchronizujeme vaše konečné změny. Doufáme, že jste měli úspěšný den!</string>
+-    <string name="label_login_input_hint">E-mail nebo telefonní číslo</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Bezpečně vás odhlašujeme z aplikace. Může to chvíli trvat. Děkujeme vám za trpělivost</string>
+     <string name="label_mark_as_important">Označit jako důležité</string>
+     <string name="label_mark_as_normal">Odebrat důležitost</string>
+@@ -1209,7 +1209,7 @@
+     <string name="settings_version">Verze</string>
+     <string name="share_link_subject_line">Připojte se prosím ke sdílenému seznamu %1$s od: %2$s v aplikaci %3$s.</string>
+     <string name="sign_out_warning">Jakmile se odhlásíte, přestaneme si v tomto zařízení pamatovat váš účet, dokud se znovu nepřihlásíte.</string>
+-    <string name="signin_label_microsoft">Přihlaste se pracovním či školním účtem nebo účtem Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Úkol přeskočen na %s dny/dnů</string>
+     <string name="smart_list_all">Vše</string>
+     <string name="smart_list_assigned_to_me">Mám přiřazeno</string>
+diff --git a/res/values-da/strings.xml b/res/values-da/strings.xml
+index e6a9a97..169767c 100644
+--- a/res/values-da/strings.xml
++++ b/res/values-da/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">Indlæser...</string>
+     <string name="label_loading_shared_list">Listen klargøres...</string>
+     <string name="label_logging_out_hint">Vi synkroniserer dine endelige ændringer. Vi håber, du havde en produktiv dag!</string>
+-    <string name="label_login_input_hint">Mailadresse eller telefonnummer</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Vi logger dig sikkert af appen. Dette kan tage et øjeblik. Tak for din tålmodighed</string>
+     <string name="label_mark_as_important">Markér som vigtigt</string>
+     <string name="label_mark_as_normal">Fjern prioritet</string>
+@@ -1207,7 +1207,7 @@
+     <string name="settings_version">Version</string>
+     <string name="share_link_subject_line">Bliv en del af vores fælles delte liste %1$s af %2$s i %3$s</string>
+     <string name="sign_out_warning">Når du logger ud, bliver din konto glemt på denne enhed, indtil du logger på igen.</string>
+-    <string name="signin_label_microsoft">Log på med en arbejds- eller skolekonto.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Opgaven er sprunget over i %s dage</string>
+     <string name="smart_list_all">Alle</string>
+     <string name="smart_list_assigned_to_me">Tildelt mig</string>
+diff --git a/res/values-de/strings.xml b/res/values-de/strings.xml
+index c64d9bf..14c17ed 100644
+--- a/res/values-de/strings.xml
++++ b/res/values-de/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">Wird geladen...</string>
+     <string name="label_loading_shared_list">Liste wird vorbereitet...</string>
+     <string name="label_logging_out_hint">Letzte Änderungen werden synchronisiert. Wir hoffen, Sie hatten einen produktiven Tag!</string>
+-    <string name="label_login_input_hint">E-Mail-Adresse oder Telefonnummer</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Wir melden Sie sicher aus der App ab. Dies kann einen Moment dauern. Vielen Dank für Ihre Geduld!</string>
+     <string name="label_mark_as_important">Als wichtig markieren</string>
+     <string name="label_mark_as_normal">Wichtigkeit entfernen</string>
+@@ -1207,7 +1207,7 @@
+     <string name="settings_version">Version</string>
+     <string name="share_link_subject_line">Treten Sie bitte der Liste %1$s von %2$s in %3$s bei.</string>
+     <string name="sign_out_warning">Wenn Sie sich abmelden, vergessen wir Ihr Konto auf diesem Gerät, bis Sie sich wieder anmelden.</string>
+-    <string name="signin_label_microsoft">Mit einem Geschäfts-, Schul- oder Unikonto oder einem Microsoft-Konto anmelden.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Aufgabe seit %s Tagen übersprungen</string>
+     <string name="smart_list_all">Alle</string>
+     <string name="smart_list_assigned_to_me">Mir zugewiesen</string>
+diff --git a/res/values-el/strings.xml b/res/values-el/strings.xml
+index 7bce5a5..49b9119 100644
+--- a/res/values-el/strings.xml
++++ b/res/values-el/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">Φόρτωση...</string>
+     <string name="label_loading_shared_list">Προετοιμασία λίστας...</string>
+     <string name="label_logging_out_hint">Απλώς συγχρονίζουμε τις τελικές αλλαγές σας. Ελπίζουμε να είχατε μια παραγωγική ημέρα!</string>
+-    <string name="label_login_input_hint">Διεύθυνση ηλεκτρονικού ταχυδρομείου ή αριθμός τηλεφώνου</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Σας αποσυνδέουμε με ασφάλεια από την εφαρμογή. Αυτό μπορεί να διαρκέσει λίγο. Σας ευχαριστούμε για την υπομονή σας</string>
+     <string name="label_mark_as_important">Σήμανση ως σημαντικού</string>
+     <string name="label_mark_as_normal">Κατάργηση σπουδαιότητας</string>
+@@ -1209,7 +1209,7 @@
+     <string name="settings_version">Έκδοση</string>
+     <string name="share_link_subject_line">Συμμετάσχετε στην κοινόχρηστη λίστα %1$s του χρήστη %2$s στην εφαρμογή %3$s</string>
+     <string name="sign_out_warning">Όταν εξέρχεστε θα ξεχνάμε τα στοιχεία του λογαριασμού σας σε αυτήν τη συσκευή μέχρι να εισέλθετε ξανά.</string>
+-    <string name="signin_label_microsoft">Είσοδος με εταιρικό ή σχολικό λογαριασμό, ή λογαριασμό Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Η εργασία παραλείφθηκε για %s ημέρες</string>
+     <string name="smart_list_all">Όλα</string>
+     <string name="smart_list_assigned_to_me">Ανάθεση σε εμένα</string>
+diff --git a/res/values-en-rGB/strings.xml b/res/values-en-rGB/strings.xml
+index 0e73a2a..6892a2d 100644
+--- a/res/values-en-rGB/strings.xml
++++ b/res/values-en-rGB/strings.xml
+@@ -693,7 +693,7 @@
+     <string name="label_loading">Loading...</string>
+     <string name="label_loading_shared_list">Getting list ready...</string>
+     <string name="label_logging_out_hint">We’re just syncing your final changes. Hope you had a productive day!</string>
+-    <string name="label_login_input_hint">Email or phone number</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">We are securely logging you out of the app. This may take a moment. Thank you for your patience</string>
+     <string name="label_mark_as_important">Mark as important</string>
+     <string name="label_mark_as_normal">Remove importance</string>
+@@ -1343,7 +1343,7 @@
+     <string name="settings_version">Version</string>
+     <string name="share_link_subject_line">Please join shared list \"%1$s\" by \"%2$s\" in %3$s</string>
+     <string name="sign_out_warning">"When you sign out we'll forget your account on this device until you sign in again."</string>
+-    <string name="signin_label_microsoft">Sign in with a work, school, or Microsoft account.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Task skipped for %s days</string>
+     <string name="smart_list_all">All</string>
+     <string name="smart_list_assigned_to_me">Assigned to me</string>
+diff --git a/res/values-es-rMX/strings.xml b/res/values-es-rMX/strings.xml
+index 277d2f8..327bfa7 100644
+--- a/res/values-es-rMX/strings.xml
++++ b/res/values-es-rMX/strings.xml
+@@ -626,7 +626,7 @@
+     <string name="label_loading">Cargando...</string>
+     <string name="label_loading_shared_list">Preparando la lista...</string>
+     <string name="label_logging_out_hint">Solo nos estamos sincronizando sus cambios finales. ¡Ojalá haya tenido un día productivo!</string>
+-    <string name="label_login_input_hint">Correo electrónico o número de teléfono</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Estamos cerrando tu sesión de forma segura en la aplicación. Esto puede tardar un momento. Gracias por tu paciencia</string>
+     <string name="label_mark_as_important">Marcar como importante</string>
+     <string name="label_mark_as_normal">Quitar importancia</string>
+@@ -1263,7 +1263,7 @@
+     <string name="settings_version">Versión</string>
+     <string name="share_link_subject_line">Únete a lista compartida \"%1$s\" de \"%2$s\" en %3$s</string>
+     <string name="sign_out_warning">Cuando cierres sesión, no recordaremos la cuenta en el dispositivo hasta que la vuelvas a iniciar.</string>
+-    <string name="signin_label_microsoft">Inicia sesión con tu cuenta profesional, educativa o de Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Tarea omitida durante %s días</string>
+     <string name="smart_list_all">Todo</string>
+     <string name="smart_list_assigned_to_me">Asignado a mí</string>
+diff --git a/res/values-es/strings.xml b/res/values-es/strings.xml
+index f03effd..f71039c 100644
+--- a/res/values-es/strings.xml
++++ b/res/values-es/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">Cargando...</string>
+     <string name="label_loading_shared_list">Preparando la lista...</string>
+     <string name="label_logging_out_hint">Solo nos estamos sincronizando sus cambios finales. ¡Ojalá haya tenido un día productivo!</string>
+-    <string name="label_login_input_hint">Correo electrónico o número de teléfono</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Estamos cerrando tu sesión de forma segura en la aplicación. Esto puede tardar un momento. Gracias por tu paciencia</string>
+     <string name="label_mark_as_important">Marcar como importante</string>
+     <string name="label_mark_as_normal">Quitar importancia</string>
+@@ -1209,7 +1209,7 @@
+     <string name="settings_version">Versión</string>
+     <string name="share_link_subject_line">Únete a lista compartida \"%1$s\" de \"%2$s\" en %3$s</string>
+     <string name="sign_out_warning">Cuando cierres sesión, no recordaremos la cuenta en el dispositivo hasta que la vuelvas a iniciar.</string>
+-    <string name="signin_label_microsoft">Inicie sesión con su cuenta profesional, educativa o de Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Tarea omitida durante %s días</string>
+     <string name="smart_list_all">Todo</string>
+     <string name="smart_list_assigned_to_me">Asignadas a mi usuario</string>
+diff --git a/res/values-et/strings.xml b/res/values-et/strings.xml
+index 59b66cb..665f680 100644
+--- a/res/values-et/strings.xml
++++ b/res/values-et/strings.xml
+@@ -578,7 +578,7 @@
+     <string name="label_loading">Laadimine...</string>
+     <string name="label_loading_shared_list">Loendi ettevalmistamine...</string>
+     <string name="label_logging_out_hint">Sünkroonime teie viimaseid muudatusi. Loodetavasti oli teil viljakas tööpäev!</string>
+-    <string name="label_login_input_hint">Meiliaadress või telefoninumber</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Logime teid turvaliselt rakendusest välja. Selleks võib kuluda mõni hetk. Täname teid kannatlikkuse eest</string>
+     <string name="label_mark_as_important">Märgi tähtsaks</string>
+     <string name="label_mark_as_normal">Eemalda tähtsus</string>
+@@ -1197,7 +1197,7 @@
+     <string name="settings_version">Versioon</string>
+     <string name="share_link_subject_line">Liituge %3$s ühisloendi „%1$s\"kasutajatega. Loendi on koostanud %2$s</string>
+     <string name="sign_out_warning">Kui logite välja, unustame teie konto selles seadmes kuni teie uue sisselogimiseni.</string>
+-    <string name="signin_label_microsoft">Logige sisse töö-, kooli- või Microsofti kontoga.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Ülesanne on %s päevaks vahele jäetud</string>
+     <string name="smart_list_all">Kõik</string>
+     <string name="smart_list_assigned_to_me">Mulle määratud</string>
+diff --git a/res/values-eu/strings.xml b/res/values-eu/strings.xml
+index 528cd1f..d1ccc4b 100644
+--- a/res/values-eu/strings.xml
++++ b/res/values-eu/strings.xml
+@@ -573,7 +573,7 @@
+     <string name="label_loading">Kargatzen...</string>
+     <string name="label_loading_shared_list">Zerrenda prestatzen...</string>
+     <string name="label_logging_out_hint">Azken aldaketak sinkronizatzen ari gara. Eguna emankorra izan izana espero dugu!</string>
+-    <string name="label_login_input_hint">Helbide elektronikoa edo telefono-zenbakia</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Zure saioa modu seguruan ixten ari gara aplikazioan. Unetxo bat beharko dugu. Eskerrik asko pazientzia izateagatik</string>
+     <string name="label_mark_as_important">Markatu garrantzitsu gisa</string>
+     <string name="label_mark_as_normal">Markatu garrantzi normaleko gisa</string>
+@@ -1185,7 +1185,7 @@
+     <string name="settings_version">Bertsioa</string>
+     <string name="share_link_subject_line">Sartu \"%1$s\" erabiltzailearen \"%2$s\" zerrendan %3$s aplikazioan</string>
+     <string name="sign_out_warning">Saioa amaitzean, berriro hasten duzun arte, ahaztu egingo da zure kontua gailu honetan.</string>
+-    <string name="signin_label_microsoft">Hasi saioa laneko, eskolako edo Microsoft-eko kontuarekin.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Saltatu da zeregina %s egunez</string>
+     <string name="smart_list_all">Guztiak</string>
+     <string name="smart_list_assigned_to_me">Niri esleituta</string>
+diff --git a/res/values-fa/strings.xml b/res/values-fa/strings.xml
+index 1816c84..32366d2 100644
+--- a/res/values-fa/strings.xml
++++ b/res/values-fa/strings.xml
+@@ -570,7 +570,7 @@
+     <string name="label_loading">در حال بارگیری...</string>
+     <string name="label_loading_shared_list">در حال آماده کردن لیست...</string>
+     <string name="label_logging_out_hint">در حال همگام‌سازی تغییرهای نهایی هستیم. امیدواریم روز مفیدی را پشت سر گذرانده باشید!</string>
+-    <string name="label_login_input_hint">ایمیل یا شماره تلفن</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">به صورت ایمن شما را از برنامه خارج می‌کنیم. این کار ممکن است کمی طول بکشد. از شکیبایی شما متشکریم</string>
+     <string name="label_mark_as_important">علامت‌گذاری به‌عنوان مهم</string>
+     <string name="label_mark_as_normal">حذف اهمیت</string>
+@@ -1187,7 +1187,7 @@
+     <string name="settings_version">نسخه</string>
+     <string name="share_link_subject_line">لطفاً به لیست اشتراک‌گذاری‌شده \"%1$s\" که توسط \"%2$s\" در %3$s ایجاد شده بپیوندید</string>
+     <string name="sign_out_warning">هنگامی که شما خارج می‌شوید، تا زمانی که شما مجدداً وارد شوید، حسابتان روی این دستگاه فراموش می‌کنیم.</string>
+-    <string name="signin_label_microsoft">با حساب کاری یا مدرسه، یا حساب Microsoft وارد سیستم شوید.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">به‌مدت %s روز از وظیفه صرف نظر شد</string>
+     <string name="smart_list_all">همه</string>
+     <string name="smart_list_assigned_to_me">محول‌شده به من</string>
+diff --git a/res/values-fi/strings.xml b/res/values-fi/strings.xml
+index 9677e0c..1b30343 100644
+--- a/res/values-fi/strings.xml
++++ b/res/values-fi/strings.xml
+@@ -589,7 +589,7 @@ Kohde %1$s poistetaan."</string>
+     <string name="label_loading">Ladataan...</string>
+     <string name="label_loading_shared_list">Valmistellaan luetteloa...</string>
+     <string name="label_logging_out_hint">Viimeisiä muutoksia synkronoidaan. Toivottavasti sinulla oli tuottelias päivä!</string>
+-    <string name="label_login_input_hint">Sähköposti tai puhelinnumero</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Kirjaamme sinut ulos sovelluksesta turvallisesti. Tämä voi kestää hetken. Odota hetki</string>
+     <string name="label_mark_as_important">Merkitse tärkeäksi</string>
+     <string name="label_mark_as_normal">Poista tärkeys</string>
+@@ -1209,7 +1209,7 @@ Kohde %1$s poistetaan."</string>
+     <string name="settings_version">Versio</string>
+     <string name="share_link_subject_line">Liity jaettuun luetteloon nimeltä %1$s, jonka %2$s on luonut sovelluksessa %3$s</string>
+     <string name="sign_out_warning">Kun kirjaudut ulos, tilisi unohdetaan tällä laitteella, kunnes kirjaudut uudelleen sisään.</string>
+-    <string name="signin_label_microsoft">Kirjaudu sisään työpaikan tai oppilaitoksen tilillä tai Microsoft-tilillä.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Tehtävä on ohitettu %s päivän ajan</string>
+     <string name="smart_list_all">Kaikki</string>
+     <string name="smart_list_assigned_to_me">Sinulle määritetyt</string>
+diff --git a/res/values-fil/strings.xml b/res/values-fil/strings.xml
+index 29bfdc2..2492c92 100644
+--- a/res/values-fil/strings.xml
++++ b/res/values-fil/strings.xml
+@@ -500,7 +500,7 @@
+     <string name="label_loading">Nilo-load...</string>
+     <string name="label_loading_shared_list">Inihahanda ang listahan...</string>
+     <string name="label_logging_out_hint">Sini-sync lang namin ang iyong mga pinal na pagbabago. Sana ay naging produktibo ang araw mo!</string>
+-    <string name="label_login_input_hint">Email o numero ng telepono</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Secure naming nila-log out ka sa app. Maaaring tumagal ito ng ilang sandali. Salamat sa iyong pasensya</string>
+     <string name="label_mark_as_important">Markahan bilang mahalaga</string>
+     <string name="label_mark_as_normal">Tanggalin ang kahalagahan</string>
+@@ -1100,7 +1100,7 @@
+     <string name="settings_version">Bersyon</string>
+     <string name="share_link_subject_line">Sumali sa nakabahaging listahan na \"%1$s\" ni \"%2$s\" sa %3$s</string>
+     <string name="sign_out_warning">Kapag nag-sign out ka, kakalimutan namin ang iyong account sa device na ito hanggang sa mag-sign in kang muli.</string>
+-    <string name="signin_label_microsoft">Mag-sign in gamit ang account sa trabaho, paaralan, o Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Nilaktawan ang gawain nang %s araw</string>
+     <string name="smart_list_all">Lahat</string>
+     <string name="smart_list_assigned_to_me">Naitalaga sa akin</string>
+diff --git a/res/values-fr-rCA/strings.xml b/res/values-fr-rCA/strings.xml
+index 8e6c1b6..dc1b798 100644
+--- a/res/values-fr-rCA/strings.xml
++++ b/res/values-fr-rCA/strings.xml
+@@ -695,7 +695,7 @@
+     <string name="label_loading">Chargement en cours...</string>
+     <string name="label_loading_shared_list">Préparation en cours de la liste...</string>
+     <string name="label_logging_out_hint">Nous synchronisons vos modifications finales. Nous espérons que votre journée a été productive.</string>
+-    <string name="label_login_input_hint">Adresse de courrier ou numéro de téléphone</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Nous vous déconnectons en toute sécurité de l’application. Cette opération peut prendre un certain temps. Merci de votre patience.</string>
+     <string name="label_mark_as_important">Marquer comme importante</string>
+     <string name="label_mark_as_normal">Supprimer l’importance</string>
+@@ -1347,7 +1347,7 @@
+     <string name="settings_version">Version</string>
+     <string name="share_link_subject_line">Rejoignez la liste partagée « %1$s » créée par « %2$s » dans %3$s</string>
+     <string name="sign_out_warning">Après votre déconnexion, votre compte ne sera plus proposé sur l’écran de connexion.</string>
+-    <string name="signin_label_microsoft">Connectez-vous à l’aide de votre compte professionnel, scolaire ou Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Tâche ignorée pendant %s jours</string>
+     <string name="smart_list_all">Toutes</string>
+     <string name="smart_list_assigned_to_me">Affectées à moi</string>
+diff --git a/res/values-fr/strings.xml b/res/values-fr/strings.xml
+index 492b15b..390a357 100644
+--- a/res/values-fr/strings.xml
++++ b/res/values-fr/strings.xml
+@@ -588,7 +588,7 @@
+     <string name="label_loading">Chargement en cours...</string>
+     <string name="label_loading_shared_list">Préparation en cours de la liste...</string>
+     <string name="label_logging_out_hint">Nous synchronisons vos modifications finales. Nous espérons que votre journée a été productive.</string>
+-    <string name="label_login_input_hint">Adresse de courrier ou numéro de téléphone</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Nous vous déconnectons en toute sécurité de l’application. Cette opération peut prendre un certain temps. Merci de votre patience</string>
+     <string name="label_mark_as_important">Marquer comme importante</string>
+     <string name="label_mark_as_normal">Supprimer l’importance</string>
+@@ -1207,7 +1207,7 @@
+     <string name="settings_version">Version</string>
+     <string name="share_link_subject_line">Rejoignez la liste partagée « %1$s » créée par « %2$s » dans %3$s</string>
+     <string name="sign_out_warning">Après votre déconnexion, votre compte ne sera plus proposé sur l’écran de connexion.</string>
+-    <string name="signin_label_microsoft">Connectez-vous à l’aide de votre compte professionnel, scolaire ou Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Tâche ignorée pendant %s jours</string>
+     <string name="smart_list_all">Toutes</string>
+     <string name="smart_list_assigned_to_me">Affectées à moi</string>
+diff --git a/res/values-gl/strings.xml b/res/values-gl/strings.xml
+index e389ae8..6df3818 100644
+--- a/res/values-gl/strings.xml
++++ b/res/values-gl/strings.xml
+@@ -573,7 +573,7 @@
+     <string name="label_loading">Cargando...</string>
+     <string name="label_loading_shared_list">Preparando a lista...</string>
+     <string name="label_logging_out_hint">Estamos a sincronizar as túas modificacións finais. Esperamos que tiveses un día produtivo!</string>
+-    <string name="label_login_input_hint">Correo electrónico ou número de teléfono</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Estamos a pechar sesión na aplicación de forma segura. Isto pode levar un momento. Grazas pola túa paciencia</string>
+     <string name="label_mark_as_important">Marcar como importante</string>
+     <string name="label_mark_as_normal">Marcar como non importante</string>
+@@ -1185,7 +1185,7 @@
+     <string name="settings_version">Versión</string>
+     <string name="share_link_subject_line">Únete á lista compartida \"%1$s\" de \"%2$s\" en %3$s</string>
+     <string name="sign_out_warning">Cando peches a sesión, esqueceremos a túa conta neste dispositivo ata que volvas iniciar sesión.</string>
+-    <string name="signin_label_microsoft">Inicia sesión cunha conta de Microsoft, de traballo ou escolar</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Saltouse a tarefa durante %s días</string>
+     <string name="smart_list_all">Todo</string>
+     <string name="smart_list_assigned_to_me">Asignada a min</string>
+diff --git a/res/values-ha-rNG/strings.xml b/res/values-ha-rNG/strings.xml
+index 77b5fd7..6497e84 100644
+--- a/res/values-ha-rNG/strings.xml
++++ b/res/values-ha-rNG/strings.xml
+@@ -386,7 +386,7 @@
+     <string name="label_loading">Ana lodawa...</string>
+     <string name="label_loading_shared_list">Ana shirya da jerin...</string>
+     <string name="label_logging_out_hint">Muna daidaitawa canje-canje na ƙarshe ɗinka. Da fata kana samu wata rana mai albarka!</string>
+-    <string name="label_login_input_hint">Imel ko lambar waya</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_mark_as_important">Sa alama a zaman muhimmi</string>
+     <string name="label_mark_as_normal">Cire muhimmanci</string>
+     <string name="label_me">Ni</string>
+@@ -850,7 +850,7 @@
+     <string name="settings_version">Siga</string>
+     <string name="share_link_subject_line">Don Allah haɗa da rababben jeri \"%1$s\" ta \"%2$s\" a cikin %3$s</string>
+     <string name="sign_out_warning">"Idan ka fita waje za mu mantar da asusunka a kan wannan na'ura har sai ka sake shiga kuma."</string>
+-    <string name="signin_label_microsoft">Shiga da wani asusun Microsoft, ko asusun aiki ko makaranta.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="smart_list_all">All</string>
+     <string name="smart_list_assigned_to_me">An sanya ga kai</string>
+     <string name="smart_list_completed">Completed</string>
+diff --git a/res/values-hi/strings.xml b/res/values-hi/strings.xml
+index 8f52cc1..874070e 100644
+--- a/res/values-hi/strings.xml
++++ b/res/values-hi/strings.xml
+@@ -578,7 +578,7 @@
+     <string name="label_loading">लोड कर रहा है...</string>
+     <string name="label_loading_shared_list">सूची तैयार हो रही है...</string>
+     <string name="label_logging_out_hint">हम बस आपके अंतिम बदलावों को सिंक्रनाइज़ कर रहे हैं. आशा है कि आपका दिन उत्पादक रहे!</string>
+-    <string name="label_login_input_hint">ईमेल या फ़ोन नंबर</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">हम सुरक्षित रूप से आपको ऐप से लॉग आउट कर रहे हैं. इसमें कुछ समय लग सकता है. धैर्य बनाए रखने के लिए धन्यवाद</string>
+     <string name="label_mark_as_important">महत्वपूर्ण के रूप में चिह्नित करें</string>
+     <string name="label_mark_as_normal">महत्ता निकालें</string>
+@@ -1198,7 +1198,7 @@
+     <string name="settings_version">संस्करण</string>
+     <string name="share_link_subject_line">कृपया %3$s में \"%2$s\" की साझा सूची \"%1$s\" में शामिल हों</string>
+     <string name="sign_out_warning">जब आप साइन आउट करते हैं तो हम इस डिवाइस पर तब तक आपके खाते को याद नहीं रखेंगे जब तक कि आप दोबारा साइन इन नहीं करते.</string>
+-    <string name="signin_label_microsoft">कार्यस्थल, विद्यालय या Microsoft खाता से साइन इन करें.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">%s दिनों के लिए छोड़े गए कार्य</string>
+     <string name="smart_list_all">सभी</string>
+     <string name="smart_list_assigned_to_me">मुझे असाइन किया गया</string>
+diff --git a/res/values-hr/strings.xml b/res/values-hr/strings.xml
+index 6725bc2..abf7bd4 100644
+--- a/res/values-hr/strings.xml
++++ b/res/values-hr/strings.xml
+@@ -589,7 +589,7 @@ Aplikacija %1$s neće se dodati."</string>
+     <string name="label_loading">Učitavanje...</string>
+     <string name="label_loading_shared_list">Pripremanje popisa...</string>
+     <string name="label_logging_out_hint">Upravo sinkroniziramo vaše završne promjene. Nadamo se da ste imali uspješan radni dan!</string>
+-    <string name="label_login_input_hint">Adresa e-pošte ili telefonski broj</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Sigurno vas odjavljivanje iz aplikacije. To bi moglo malo potrajati. Hvala vam na strpljenju</string>
+     <string name="label_mark_as_important">Označi kao važno</string>
+     <string name="label_mark_as_normal">Ukloni važnost</string>
+@@ -1209,7 +1209,7 @@ Aplikacija %1$s neće se dodati."</string>
+     <string name="settings_version">Verzija</string>
+     <string name="share_link_subject_line">Pridružite se zajedničkom popisu \"%1$s\" vlasnika \"%2$s\" u aplikaciji %3$s</string>
+     <string name="sign_out_warning">Prilikom odjave mi ćemo zaboraviti račun na ovom uređaju dok se u njega ponovno ne prijavite.</string>
+-    <string name="signin_label_microsoft">Prijavite se pomoću računa tvrtke, računa obrazovne ustanove ili Microsoftova računa.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Zadatak je preskočen %s dana</string>
+     <string name="smart_list_all">Sve</string>
+     <string name="smart_list_assigned_to_me">Dodijeljeno meni</string>
+diff --git a/res/values-hu/strings.xml b/res/values-hu/strings.xml
+index a1121bb..a1963bc 100644
+--- a/res/values-hu/strings.xml
++++ b/res/values-hu/strings.xml
+@@ -589,7 +589,7 @@ A rendszer eltávolítja a következőket: %1$s."</string>
+     <string name="label_loading">Betöltés...</string>
+     <string name="label_loading_shared_list">Előkészítjük a listát...</string>
+     <string name="label_logging_out_hint">Szinkronizáljuk a legutóbbi változtatásaidat. Reméljük, eredményes napod volt!</string>
+-    <string name="label_login_input_hint">E-mail-cím vagy telefonszám</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Biztonságosan kijelentkeztetjük Önt az alkalmazásból. Ez eltarthat egy kis ideig. Köszönjük türelmét!</string>
+     <string name="label_mark_as_important">Megjelölés fontosként</string>
+     <string name="label_mark_as_normal">Fontosság megszüntetése</string>
+@@ -1210,7 +1210,7 @@ A rendszer eltávolítja a következőket: %1$s."</string>
+     <string name="settings_version">Verzió</string>
+     <string name="share_link_subject_line">Felkérték, hogy csatlakozzon a(z) %1$s megosztott listához (létrehozója: %2$s) a %3$s appban</string>
+     <string name="sign_out_warning">Kijelentkezéskor töröljük az eszközről fiókja adatait az újbóli bejelentkezésig.</string>
+-    <string name="signin_label_microsoft">Jelentkezzen be a munkahelyi fiókjával, az iskolai fiókjával vagy a Microsoft-fiókjával.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">A feladat %s napig ki lett hagyva</string>
+     <string name="smart_list_all">Összes</string>
+     <string name="smart_list_assigned_to_me">Hozzám rendelve</string>
+diff --git a/res/values-in/strings.xml b/res/values-in/strings.xml
+index f04335a..17cf4fb 100644
+--- a/res/values-in/strings.xml
++++ b/res/values-in/strings.xml
+@@ -584,7 +584,7 @@
+     <string name="label_loading">Memuat...</string>
+     <string name="label_loading_shared_list">Menyiapkan daftar...</string>
+     <string name="label_logging_out_hint">Kami sedang menyinkronkan perubahan terakhir Anda. Semoga hari Anda berguna!</string>
+-    <string name="label_login_input_hint">Email atau nomor telepon</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Kami mengeluarkan Anda dari aplikasi dengan aman. Proses ini mungkin perlu waktu beberapa saat. Terima kasih atas kesabaran Anda</string>
+     <string name="label_mark_as_important">Tandai sebagai penting</string>
+     <string name="label_mark_as_normal">Hapus tingkat kepentingan</string>
+@@ -1196,7 +1196,7 @@
+     <string name="settings_version">Versi</string>
+     <string name="share_link_subject_line">Bergabunglah ke daftar bersama %1$s oleh %2$s di %3$s</string>
+     <string name="sign_out_warning">Ketika Anda keluar, kami tidak akan mengingat akun di perangkat ini sampai Anda masuk lagi.</string>
+-    <string name="signin_label_microsoft">Masuk dengan akun kerja, sekolah atau Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Tugas dilewati selama %s hari</string>
+     <string name="smart_list_all">Semua</string>
+     <string name="smart_list_assigned_to_me">Ditetapkan kepada saya</string>
+diff --git a/res/values-is/strings.xml b/res/values-is/strings.xml
+index 3c67d78..2a54baf 100644
+--- a/res/values-is/strings.xml
++++ b/res/values-is/strings.xml
+@@ -565,7 +565,7 @@
+     <string name="label_loading">Hleður ...</string>
+     <string name="label_loading_shared_list">Gengur frá lista...</string>
+     <string name="label_logging_out_hint">Við erum að samstilla síðustu breytingarnar þínar. Vonandi komstu miklu í verk í dag!</string>
+-    <string name="label_login_input_hint">Netfang eða símanúmer</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Verið er að skrá þig út úr forritinu á öruggan hátt. Þetta gæti tekið smástund. Takk fyrir þolinmæðina</string>
+     <string name="label_mark_as_important">Merkja sem mikilvægt</string>
+     <string name="label_mark_as_normal">Fjarlægja mikilvægi</string>
+@@ -1173,7 +1173,7 @@
+     <string name="settings_version">Útgáfa</string>
+     <string name="share_link_subject_line">Boð um að tengjast sameiginlega listanum „%1$s\" frá „%2$s\" í %3$s</string>
+     <string name="sign_out_warning">Þegar þú skráir þig út munum við gleyma reikningnum í þessu tæki þar til þú skráir þig inn aftur.</string>
+-    <string name="signin_label_microsoft">Skráðu þig inn með vinnu-, skóla- eða Microsoft-reikningi.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Verki sleppt í %s daga</string>
+     <string name="smart_list_all">Allt</string>
+     <string name="smart_list_assigned_to_me">Á minni könnu</string>
+diff --git a/res/values-it/strings.xml b/res/values-it/strings.xml
+index 05ad361..c24f894 100644
+--- a/res/values-it/strings.xml
++++ b/res/values-it/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">Caricamento in corso...</string>
+     <string name="label_loading_shared_list">"Preparazione dell'elenco..."</string>
+     <string name="label_logging_out_hint">È in corso la sincronizzazione delle modifiche finali.</string>
+-    <string name="label_login_input_hint">Indirizzo email o numero di telefono</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">"Stiamo procedendo alla tua disconnessione dall'app in modo sicuro. Questa operazione potrebbe richiedere qualche secondo. Grazie per la pazienza"</string>
+     <string name="label_mark_as_important">Segna come importante</string>
+     <string name="label_mark_as_normal">Rimuovi importanza</string>
+@@ -1206,7 +1206,7 @@
+     <string name="settings_version">Versione</string>
+     <string name="share_link_subject_line">"Partecipa all'elenco condiviso \"%1$s\" da \"%2$s\" in %3$s"</string>
+     <string name="sign_out_warning">Quando esci dimentichiamo il tuo account su questo dispositivo fino a quando non accedi nuovamente.</string>
+-    <string name="signin_label_microsoft">"Accedi con un account Microsoft, aziendale o dell'istituto di istruzione."</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Attività ignorata per %s giorni</string>
+     <string name="smart_list_all">Tutti</string>
+     <string name="smart_list_assigned_to_me">Assegnate a me</string>
+diff --git a/res/values-iw/strings.xml b/res/values-iw/strings.xml
+index 014e19c..af4f4ab 100644
+--- a/res/values-iw/strings.xml
++++ b/res/values-iw/strings.xml
+@@ -578,7 +578,7 @@
+     <string name="label_loading">טוען...</string>
+     <string name="label_loading_shared_list">מכין את הרשימה...</string>
+     <string name="label_logging_out_hint">אנחנו רק מסנכרנים את השינויים הסופיים שלך. מקווים שהיה לך יום פרודוקטיבי!</string>
+-    <string name="label_login_input_hint">כתובת דואר אלקטרוני או מספר טלפון</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">אנו נתק אותך מהאפליקציות באופן מאובטח. פעולה זו עשויה להימשך מספר רגעים. תודה על הסבלנות</string>
+     <string name="label_mark_as_important">סמן כחשוב</string>
+     <string name="label_mark_as_normal">הסר חשיבות</string>
+@@ -1198,7 +1198,7 @@
+     <string name="settings_version">גירסה</string>
+     <string name="share_link_subject_line">מוזמן/ת להצטרף לרשימה המשותפת \"%1$s\" מאת \"%2$s\" ביישום \"%3$s\"</string>
+     <string name="sign_out_warning">כאשר תצא, נשכח את החשבון שלך במכשיר זה עד שתיכנס שוב.</string>
+-    <string name="signin_label_microsoft">היכנס באמצעות חשבון בעבודה או בבית ספר או חשבון Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">המערכת דילגה למשך %s ימים</string>
+     <string name="smart_list_all">הכל</string>
+     <string name="smart_list_assigned_to_me">הוקצה עבורי</string>
+diff --git a/res/values-ja/strings.xml b/res/values-ja/strings.xml
+index 9e25ea7..809a739 100644
+--- a/res/values-ja/strings.xml
++++ b/res/values-ja/strings.xml
+@@ -593,7 +593,7 @@
+     <string name="label_loading">読み込み中...</string>
+     <string name="label_loading_shared_list">リストを準備しています...</string>
+     <string name="label_logging_out_hint">最終的な変更を同期しています。効率的な 1 日であったことを願います。</string>
+-    <string name="label_login_input_hint">メールまたは電話番号</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">アプリから安全にログアウトしています。これには少し時間がかかる場合があります。しばらくお待ちください</string>
+     <string name="label_mark_as_important">重要としてマークする</string>
+     <string name="label_mark_as_normal">重要度の削除</string>
+@@ -1214,7 +1214,7 @@
+     <string name="settings_version">バージョン</string>
+     <string name="share_link_subject_line">%2$s が %3$s に作成した共有リスト \"%1$s\" に参加してください</string>
+     <string name="sign_out_warning">サインアウトすると、再度サインインするまで、このデバイス上にアカウントは保持されません。</string>
+-    <string name="signin_label_microsoft">職場、学校、または Microsoft アカウントでサインインします。</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">タスクは %s 日間スキップされました</string>
+     <string name="smart_list_all">すべて</string>
+     <string name="smart_list_assigned_to_me">自分に割り当て</string>
+diff --git a/res/values-kk/strings.xml b/res/values-kk/strings.xml
+index d5db51a..3edab63 100644
+--- a/res/values-kk/strings.xml
++++ b/res/values-kk/strings.xml
+@@ -576,7 +576,7 @@
+     <string name="label_loading">Жүктелуде...</string>
+     <string name="label_loading_shared_list">Тізім дайындалуда...</string>
+     <string name="label_logging_out_hint">Біз тек соңғы өзгерістеріңізді синхрондаудамыз. Күніңізді сәтті өтті деп ойлаймыз!</string>
+-    <string name="label_login_input_hint">Электрондық пошта немесе телефон нөмірі</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Бағдарламадан қауіпсіз түрде шығарылып жатырсыз. Бұл біраз уақыт алуы мүмкін. Сабырлық көрсеткеніңізге рахмет.</string>
+     <string name="label_mark_as_important">Маңызды ретінде белгілеу</string>
+     <string name="label_mark_as_normal">Маңыздылық белгісін жою</string>
+@@ -1191,7 +1191,7 @@
+     <string name="settings_version">Нұсқа</string>
+     <string name="share_link_subject_line">%3$s бағдарламасында %2$s атты пайдаланушы бөліскен %1$s тізіміне қосылыңыз</string>
+     <string name="sign_out_warning">Жүйеден шықсаңыз, осы құрылғыдағы тіркелгіңіз жүйеге қайта кіргенше ұмытылады.</string>
+-    <string name="signin_label_microsoft">Жұмыс, мектеп немесе Microsoft тіркелгісімен кіру.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Тапсырма %s күнге өткізіп жіберілді</string>
+     <string name="smart_list_all">Барлығы</string>
+     <string name="smart_list_assigned_to_me">Маған тағайындалғандар</string>
+diff --git a/res/values-km-rKH/strings.xml b/res/values-km-rKH/strings.xml
+index 2ffaf2c..5156789 100644
+--- a/res/values-km-rKH/strings.xml
++++ b/res/values-km-rKH/strings.xml
+@@ -626,7 +626,7 @@
+     <string name="label_loading">កំពុងផ្ទុក...</string>
+     <string name="label_loading_shared_list">កំពុងរៀបចំឱ្យបញ្ជីរួចរាល់...</string>
+     <string name="label_logging_out_hint">យើងទើបតែកំពុងធ្វើសមកាលកម្ម​ការ​ផ្លាស់ប្ដូរ​ចុងក្រោយ​របស់អ្នក។ សង្ឃឹម​ថា​អ្នក​ទទួលបានផ្លែផ្កាច្រើននៅថ្ងៃនេះ!</string>
+-    <string name="label_login_input_hint">អ៊ីម៉ែល ឬលេខទូរស័ព្ទ</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">យើងកំពុងចុះឈ្មោះអ្នកចេញពីកម្មវិធី​ដោយសុវត្ថិភាព។ វាអាចចំណាយពេលមួយភ្លែត។ សូមអរគុណ​ចំពោះ​ការអត់ធ្មត់​របស់អ្នក</string>
+     <string name="label_mark_as_important">សម្គាល់ថាសំខាន់</string>
+     <string name="label_mark_as_normal">យកសារៈសំខាន់ចេញ</string>
+@@ -1264,7 +1264,7 @@
+     <string name="settings_version">កំណែ</string>
+     <string name="share_link_subject_line">សូមចូលរួមក្នុងបញ្ជីដែលបានចែករំលែក \"%1$s\" របស់ \"%2$s\" នៅ​ក្នុង %3$s</string>
+     <string name="sign_out_warning">នៅពេលអ្នក​ចុះឈ្មោះចេញ យើងនឹង​ភ្លេចគណនី​របស់អ្នក​នៅលើឧបករណ៍នេះ​ រហូតទាល់តែ​ចុះឈ្មោះចូលម្ដងទៀត។</string>
+-    <string name="signin_label_microsoft">ចុះឈ្មោះចូលជាមួយគណនី Microsoft ឬគណនីការងារ ឬគណនីសាលារៀន។</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">បានរំលងកិច្ចការរយៈពេល %s ថ្ងៃ</string>
+     <string name="smart_list_all">ទាំងអស់</string>
+     <string name="smart_list_assigned_to_me">បានកំណត់ឱ្យខ្ញុំ</string>
+diff --git a/res/values-kn/strings.xml b/res/values-kn/strings.xml
+index 5b74d5c..d64eec0 100644
+--- a/res/values-kn/strings.xml
++++ b/res/values-kn/strings.xml
+@@ -570,7 +570,7 @@
+     <string name="label_loading">ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</string>
+     <string name="label_loading_shared_list">ಪಟ್ಟಿಯನ್ನು ಸಿದ್ಧಗೊಳಿಸಲಾಗುತ್ತಿದೆ...</string>
+     <string name="label_logging_out_hint">ನಿಮ್ಮ ಅಂತಿಮ ಬದಲಾವಣೆಗಳನ್ನು ನಾವು ಸಿಂಕ್ ಮಾಡುತ್ತಿದ್ದೇವೆ. ನಿಮ್ಮ ದಿನ ಉತ್ಪಾದಕೀಯವಾಗಿತ್ತು ಎಂಬುದಾಗಿ ಆಶಿಸುತ್ತೇವೆ!</string>
+-    <string name="label_login_input_hint">ಇಮೇಲ್ ಅಥವಾ ಫೋನ್ ಸಂಖ್ಯೆ</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">ನಾವು ನಿಮ್ಮನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಆಪ್‌ನಿಂದ ಲಾಗ್ ಔಟ್ ಮಾಡುತ್ತಿದ್ದೇವೆ. ಇದಕ್ಕೆ ಸ್ವಲ್ಪ ಸಮಯ ತೆಗೆದುಕೊಳ್ಳಬಹುದು. ನಿಮ್ಮ ತಾಳ್ಮೆಗೆ ಧನ್ಯವಾದಗಳು</string>
+     <string name="label_mark_as_important">ಪ್ರಮುಖವೆಂದು ಗುರುತು ಮಾಡಿ</string>
+     <string name="label_mark_as_normal">ಪ್ರಾಮುಖ್ಯತೆಯನ್ನು ತೆಗೆದುಹಾಕಿ</string>
+@@ -1186,7 +1186,7 @@
+     <string name="settings_version">ಆವೃತ್ತಿ</string>
+     <string name="share_link_subject_line">ದಯವಿಟ್ಟು \"%1$s\" ಅವರಿಂದ %2$s ನಲ್ಲಿ ಹಂಚಿದ ಪಟ್ಟಿ \"%3$s\" ಗೆ ಸೇರಿರಿ</string>
+     <string name="sign_out_warning">ನೀವು ಸೈನ್ ಔಟ್ ಮಾಡಿದಾಗ ನೀವು ಮತ್ತೊಮ್ಮೆ ಸೈನ್ ಇನ್ ಮಾಡುವ ತನಕ ಈ ಸಾಧನದಲ್ಲಿ ನಿಮ್ಮ ಖಾತೆಯನ್ನು ನಾವು ಮರೆಯುತ್ತೇವೆ.</string>
+-    <string name="signin_label_microsoft">ಕೆಲಸ, ಶಾಲೆ ಅಥವಾ Microsoft ಖಾತೆಯೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">ಕಾರ್ಯವನ್ನು %s ದಿನಗಳ ತನಕ ಸ್ಕಿಪ್‌ ಮಾಡಲಾಗಿದೆ</string>
+     <string name="smart_list_all">ಎಲ್ಲಾ</string>
+     <string name="smart_list_assigned_to_me">ನನಗೆ ನಿಯೋಜಿಸಲಾಗಿದೆ</string>
+diff --git a/res/values-ko/strings.xml b/res/values-ko/strings.xml
+index e5203e2..5550c7e 100644
+--- a/res/values-ko/strings.xml
++++ b/res/values-ko/strings.xml
+@@ -593,7 +593,7 @@
+     <string name="label_loading">로드 중...</string>
+     <string name="label_loading_shared_list">목록 준비 중...</string>
+     <string name="label_logging_out_hint">마지막 변경 내용을 동기화하는 중입니다. 오늘도 보람있는 하루가 되셨길 바랍니다!</string>
+-    <string name="label_login_input_hint">전자 메일 또는 전화 번호</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">앱에서 안전하게 로그아웃됩니다. 이 작업은 시간이 걸릴 수 있습니다. 기다려 주셔서 감사합니다.</string>
+     <string name="label_mark_as_important">중요로 표시</string>
+     <string name="label_mark_as_normal">중요도 제거</string>
+@@ -1214,7 +1214,7 @@
+     <string name="settings_version">버전</string>
+     <string name="share_link_subject_line">%3$s에서 \"%2$s\" 님의 공유 목록 \"%1$s\"에 참여하세요.</string>
+     <string name="sign_out_warning">로그아웃하면 다시 로그인할 때까지 이 장치에서 계정이 기억되지 않습니다.</string>
+-    <string name="signin_label_microsoft">회사, 학교 또는 Microsoft 계정으로 로그인</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">%s일 동안 작업 건너뛰기</string>
+     <string name="smart_list_all">모두</string>
+     <string name="smart_list_assigned_to_me">나에게 할당됨</string>
+diff --git a/res/values-lo/strings.xml b/res/values-lo/strings.xml
+index 8758342..df4db64 100644
+--- a/res/values-lo/strings.xml
++++ b/res/values-lo/strings.xml
+@@ -568,7 +568,7 @@
+     <string name="label_loading">ກຳລັງໂຫລດ...</string>
+     <string name="label_loading_shared_list">ກຳລັງກຽມລາຍການໃຫ້ພ້ອມ...</string>
+     <string name="label_logging_out_hint">ພວກເຮົາກຳລັງຊິ້ງຂໍ້ມູນການປ່ຽນແປງສຸດທ້າຍຂອງທ່ານຢູ່. ຫວັງວ່າທ່ານຈະເຮັດວຽກໄດ້ຢ່າງບໍ່ມີບັນຫາ!</string>
+-    <string name="label_login_input_hint">ອີເມວ ຫຼື ເບີໂທລະສັບ</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">ພວກເຮົາກຳລັງນຳທ່ານອອກຈາກແອັບຢ່າງປອດໄພ. ອັນນີ້ອາດຈະໃຊ້ເວລາຄາວໜຶ່ງ. ຂອບໃຈສໍາລັບຄວາມອົດທົນຂອງທ່ານ</string>
+     <string name="label_mark_as_important">ໝາຍວ່າສຳຄັນ</string>
+     <string name="label_mark_as_normal">ລຶບຄວາມສຳຄັນອອກ</string>
+@@ -1178,7 +1178,7 @@
+     <string name="settings_version">ເວີຊັນ</string>
+     <string name="share_link_subject_line">ກະລຸນາເຂົ້າຮ່ວມລາຍການທີ່ແບ່ງປັນ \"%1$s\" ໂດຍ \"%2$s\" ໃນ %3$s</string>
+     <string name="sign_out_warning">ເມື່ອທ່ານອອກຈາກລະບົບ, ພວກເຮົາຈະລືບບັນຊີຂອງທ່ານຢູ່ອຸປະກອນນີ້ຈົນກວ່າທ່ານຈະລົງຊື່ເຂົ້າໃຊ້ອີກເທື່ອໜຶ່ງ.</string>
+-    <string name="signin_label_microsoft">ລົງຊື່ເຂົ້າໃຊ້ດ້ວຍບັນຊີບ່ອນເຮັດວຽກ, ບັນຊີໂຮງຮຽນ ຫຼື ບັນຊີ Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">ຂ້າມໜ້າວຽກເປັນເວລາ %s ມື້</string>
+     <string name="smart_list_all">ທັງໝົດ</string>
+     <string name="smart_list_assigned_to_me">ມອບໝາຍໃຫ້ຂ້ອຍແລ້ວ</string>
+diff --git a/res/values-lt/strings.xml b/res/values-lt/strings.xml
+index 94cae1d..721d83e 100644
+--- a/res/values-lt/strings.xml
++++ b/res/values-lt/strings.xml
+@@ -578,7 +578,7 @@
+     <string name="label_loading">Įkeliama...</string>
+     <string name="label_loading_shared_list">Ruošiamas sąrašas...</string>
+     <string name="label_logging_out_hint">Sinchronizuojame naujausius pakeitimus. Tikimės, kad jūsų diena buvo darbinga!</string>
+-    <string name="label_login_input_hint">El. paštas arba telefono numeris</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Saugiai atsijungiame jus nuo programos. Tai gali šiek tiek užtrukti. Dėkojame už kantrybę</string>
+     <string name="label_mark_as_important">Pažymėti kaip svarbią</string>
+     <string name="label_mark_as_normal">Pašalinti svarbą</string>
+@@ -1198,7 +1198,7 @@
+     <string name="settings_version">Versija</string>
+     <string name="share_link_subject_line">Prisijunkite prie bendrinamo sąrašo „%1$s\", kurį vartotojas %2$s sukūrė naudodamas „%3$s\"</string>
+     <string name="sign_out_warning">Kai atsijungsite, mes pamiršime jūsų paskyrą šiame įrenginyje tol, kol vėl prisijungsite.</string>
+-    <string name="signin_label_microsoft">Prisijunkite naudodami darbo, mokymo įstaigos arba „Microsoft\" paskyrą.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Užduotis praleista %s d.</string>
+     <string name="smart_list_all">Visos</string>
+     <string name="smart_list_assigned_to_me">Paskirta man</string>
+diff --git a/res/values-lv/strings.xml b/res/values-lv/strings.xml
+index 33ce7e7..2eda8ee 100644
+--- a/res/values-lv/strings.xml
++++ b/res/values-lv/strings.xml
+@@ -578,7 +578,7 @@
+     <string name="label_loading">Notiek ielāde...</string>
+     <string name="label_loading_shared_list">Sagatavo sarakstu...</string>
+     <string name="label_logging_out_hint">Tikai sinhronizējam beidzamās izmaiņas. Cerams, ka jums bija ražīga diena!</string>
+-    <string name="label_login_input_hint">E-pasts vai tālruņa numurs</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Mēs jūs droši izrakstām no programmas. Tas var prasīt kādu laiku. Paldies par pacietību!</string>
+     <string name="label_mark_as_important">Atzīmēt kā svarīgu</string>
+     <string name="label_mark_as_normal">Noņemt svarīgumu</string>
+@@ -1198,7 +1198,7 @@
+     <string name="settings_version">Versija</string>
+     <string name="share_link_subject_line">Lūdzu, pievienojieties koplietojamam sarakstam %1$s, ko izveidoja %2$s, izmantojot %3$s</string>
+     <string name="sign_out_warning">Kad izrakstīsities, mēs aizmirsīsim jūsu kontu šajā ierīcē līdz brīdim, kad atkal pierakstīsities.</string>
+-    <string name="signin_label_microsoft">Pierakstieties ar darba, mācību vai Microsoft kontu.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Uzdevums izlaists %s dienām</string>
+     <string name="smart_list_all">Visi</string>
+     <string name="smart_list_assigned_to_me">Piešķirts man</string>
+diff --git a/res/values-mk/strings.xml b/res/values-mk/strings.xml
+index 34a432a..910ae67 100644
+--- a/res/values-mk/strings.xml
++++ b/res/values-mk/strings.xml
+@@ -570,7 +570,7 @@
+     <string name="label_loading">Се вчитува...</string>
+     <string name="label_loading_shared_list">Списокот се подготвува...</string>
+     <string name="label_logging_out_hint">Ги синхронизираме последните измени. Се надеваме дека имавте продуктивен ден!</string>
+-    <string name="label_login_input_hint">Е-пошта или телефонски број</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Безбедно ве одјавуваме од апликацијата. Ова може да потрае малку. Ви благодариме за трпението</string>
+     <string name="label_mark_as_important">Означи како важно</string>
+     <string name="label_mark_as_normal">Отстрани ја важноста</string>
+@@ -1186,7 +1186,7 @@
+     <string name="settings_version">Верзија</string>
+     <string name="share_link_subject_line">Придружете се во споделениот список „%1$s\" на„%2$s\" во %3$s</string>
+     <string name="sign_out_warning">Кога ќе се одјавите, ќе ја заборавиме вашата сметка на овој уред додека да се пријавите повторно.</string>
+-    <string name="signin_label_microsoft">Пријавете се со службена, училишна или сметка на Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Задачата е прескокната за %s денови</string>
+     <string name="smart_list_all">Сите</string>
+     <string name="smart_list_assigned_to_me">Доделени на мене</string>
+diff --git a/res/values-ml/strings.xml b/res/values-ml/strings.xml
+index e6869c2..76f2238 100644
+--- a/res/values-ml/strings.xml
++++ b/res/values-ml/strings.xml
+@@ -570,7 +570,7 @@
+     <string name="label_loading">ലോഡുചെയ്യുന്നു...</string>
+     <string name="label_loading_shared_list">ലിസ്റ്റ് തയ്യാറാക്കുന്നു...</string>
+     <string name="label_logging_out_hint">നിങ്ങളുടെ അന്തിമ മാറ്റങ്ങൾ ഞങ്ങൾ സമന്വയിപ്പിക്കുന്നു. ഫലസമൃദ്ധമായ ഒരു ദിവസം ആശംസിക്കുന്നു!</string>
+-    <string name="label_login_input_hint">ഇമെയിൽ അല്ലെങ്കിൽ ഫോൺ നമ്പർ</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">അപ്ലിക്കേഷനിൽ നിന്ന് ഞങ്ങൾ നിങ്ങളെ സുരക്ഷിതമായി ലോഗിൻ ചെയ്യുന്നു. ഇതിന് കുറച്ച് സമയം എടുത്തേക്കാം. നിങ്ങളുടെ ക്ഷമയ്ക്ക് നന്ദി</string>
+     <string name="label_mark_as_important">പ്രധാനമെന്ന് അടയാളപ്പെടുത്തുക</string>
+     <string name="label_mark_as_normal">പ്രാധാന്യം നീക്കംചെയ്യുക</string>
+@@ -1186,7 +1186,7 @@
+     <string name="settings_version">പതിപ്പ്</string>
+     <string name="share_link_subject_line">%3$s എന്നതിൽ \"%2$s\" സൃഷ്‌ടിച്ച \"%1$s\" എന്ന പങ്കിട്ട ലിസ്റ്റിൽ ചേരുക</string>
+     <string name="sign_out_warning">നിങ്ങൾ സൈനൗട്ട് ചെയ്‌താൽ, വീണ്ടും സൈനിൻ ചെയ്യുന്നതുവരെ ഈ ഉപകരണത്തിൽ നിങ്ങളുടെ അക്കൗണ്ട് ഞങ്ങൾ ഓർമ്മിച്ചുവയ്‌ക്കുകയില്ല.</string>
+-    <string name="signin_label_microsoft">നിങ്ങളുടെ ഔദ്യോഗിക, സ്‌കൂൾ അല്ലെങ്കിൽ Microsoft അക്കൗണ്ട് ഉപയോഗിച്ച് സൈനിൻ ചെയ്യുക.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">%s ദിവസത്തേക്ക് ചുമതല ഒഴിവാക്കി</string>
+     <string name="smart_list_all">എല്ലാം</string>
+     <string name="smart_list_assigned_to_me">എനിക്ക് അസൈൻ ചെയ്തത്</string>
+diff --git a/res/values-ms/strings.xml b/res/values-ms/strings.xml
+index 10cc650..641b317 100644
+--- a/res/values-ms/strings.xml
++++ b/res/values-ms/strings.xml
+@@ -578,7 +578,7 @@
+     <string name="label_loading">Memuat...</string>
+     <string name="label_loading_shared_list">Menyediakan senarai...</string>
+     <string name="label_logging_out_hint">Kami sedang menyegerak perubahan akhir anda. Semoga hari anda produktif!</string>
+-    <string name="label_login_input_hint">E-mel atau nombor telefon</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Kami sedang mengelog anda keluar daripada aplikasi dengan selamat. Ini mungkin mengambil masa. Terima kasih atas kesabaran anda</string>
+     <string name="label_mark_as_important">Tandakan sebagai penting</string>
+     <string name="label_mark_as_normal">Alih keluar kepentingan</string>
+@@ -1196,7 +1196,7 @@
+     <string name="settings_version">Versi</string>
+     <string name="share_link_subject_line">Sila sertai senarai kongsi %1$s oleh %2$s dalam %3$s</string>
+     <string name="sign_out_warning">Apabila anda mendaftar keluar kami akan melupakan akaun anda pada peranti ini sehingga anda mendaftar masuk semula.</string>
+-    <string name="signin_label_microsoft">Daftar masuk dengan akaun kerja, sekolah, atau Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Tugasan dilangkau selama %s hari</string>
+     <string name="smart_list_all">Semua</string>
+     <string name="smart_list_assigned_to_me">Diuntukkan kepada saya</string>
+diff --git a/res/values-nb-rNO/strings.xml b/res/values-nb-rNO/strings.xml
+index a91168b..959c2be 100644
+--- a/res/values-nb-rNO/strings.xml
++++ b/res/values-nb-rNO/strings.xml
+@@ -626,7 +626,7 @@
+     <string name="label_loading">Laster inn ...</string>
+     <string name="label_loading_shared_list">Klargjør listen ...</string>
+     <string name="label_logging_out_hint">Vi synkroniserer de siste endringene nå. Vi håper du hadde en produktiv dag!</string>
+-    <string name="label_login_input_hint">E-post eller telefonnummer</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Vi logger deg av appen på en sikker måte. Dette kan ta litt tid. Takk for tålmodigheten</string>
+     <string name="label_mark_as_important">Merk som viktig</string>
+     <string name="label_mark_as_normal">Fjern viktighet</string>
+@@ -1263,7 +1263,7 @@
+     <string name="settings_version">Versjon</string>
+     <string name="share_link_subject_line">Bli med i den delte listen %1$s av %2$s i %3$s</string>
+     <string name="sign_out_warning">Når du logger av, glemmer vi kontoen på denne enheten til du logger på igjen.</string>
+-    <string name="signin_label_microsoft">Logg på med jobb-, skole- eller Microsoft-kontoen.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Oppgave hoppet over i %s dager</string>
+     <string name="smart_list_all">Alle</string>
+     <string name="smart_list_assigned_to_me">Tilordnet til meg</string>
+diff --git a/res/values-nl/strings.xml b/res/values-nl/strings.xml
+index e436ddb..38f4c27 100644
+--- a/res/values-nl/strings.xml
++++ b/res/values-nl/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">Bezig met laden…</string>
+     <string name="label_loading_shared_list">Lijst voorbereiden...</string>
+     <string name="label_logging_out_hint">Uw definitieve wijzigingen worden gesynchroniseerd. We hopen dat u een productieve dag hebt gehad!</string>
+-    <string name="label_login_input_hint">E-mailadres of telefoonnummer</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">U wordt veilig afgemeld bij de app. Dit kan even duren. Bedankt voor uw geduld</string>
+     <string name="label_mark_as_important">Markeren als belangrijk</string>
+     <string name="label_mark_as_normal">Urgentie verwijderen</string>
+@@ -1207,7 +1207,7 @@
+     <string name="settings_version">Versie</string>
+     <string name="share_link_subject_line">Neem deel aan de gedeelde lijst %1$s van %2$s in %3$s</string>
+     <string name="sign_out_warning">Wanneer u zich afmeldt, wordt uw account op dit apparaat vergeten totdat u zich opnieuw aanmeldt.</string>
+-    <string name="signin_label_microsoft">Meld u aan met een werk- of schoolaccount, of met een Microsoft-account.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Taak %s dagen overgeslagen</string>
+     <string name="smart_list_all">Alle</string>
+     <string name="smart_list_assigned_to_me">Toegewezen aan mij</string>
+diff --git a/res/values-pl/strings.xml b/res/values-pl/strings.xml
+index 15446c7..ca615b6 100644
+--- a/res/values-pl/strings.xml
++++ b/res/values-pl/strings.xml
+@@ -588,7 +588,7 @@ Konto %1$s zostanie usunięte."</string>
+     <string name="label_loading">Trwa ładowanie...</string>
+     <string name="label_loading_shared_list">Trwa przygotowywanie listy...</string>
+     <string name="label_logging_out_hint">Właśnie synchronizujemy Twoje zmiany końcowe. Mamy nadzieję, że Twój dzień był produktywny!</string>
+-    <string name="label_login_input_hint">Adres e-mail lub numer telefonu</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Bezpiecznie wylogowujemy Cię z aplikacji. To może chwilę potrwać. Dziękujemy za cierpliwość</string>
+     <string name="label_mark_as_important">Oznacz jako ważne</string>
+     <string name="label_mark_as_normal">Usuń ważność</string>
+@@ -1206,7 +1206,7 @@ Konto %1$s zostanie usunięte."</string>
+     <string name="settings_version">Wersja</string>
+     <string name="share_link_subject_line">Dołącz do udostępnionej listy „%1$s\" utworzonej przez użytkownika „%2$s\" w aplikacji %3$s</string>
+     <string name="sign_out_warning">Po wylogowaniu zapomnimy Twoje konto na tym urządzeniu, dopóki nie zalogujesz się ponownie.</string>
+-    <string name="signin_label_microsoft">Zaloguj się przy użyciu konta służbowego lub konta Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Zadanie pominięte przez %s dni</string>
+     <string name="smart_list_all">Wszystkie</string>
+     <string name="smart_list_assigned_to_me">Przydzielone do mnie</string>
+diff --git a/res/values-pt-rBR/strings.xml b/res/values-pt-rBR/strings.xml
+index 48dfb31..258de41 100644
+--- a/res/values-pt-rBR/strings.xml
++++ b/res/values-pt-rBR/strings.xml
+@@ -699,7 +699,7 @@
+     <string name="label_loading">Carregando...</string>
+     <string name="label_loading_shared_list">Preparando a lista...</string>
+     <string name="label_logging_out_hint">Estamos apenas sincronizando as alterações finais. Esperamos que seu dia tenha sido produtivo!</string>
+-    <string name="label_login_input_hint">Número de telefone ou email</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Estamos fazendo seu logoff seguro do aplicativo. Isso pode levar alguns instantes. Agradecemos sua paciência</string>
+     <string name="label_mark_as_important">Marcar como Importante</string>
+     <string name="label_mark_as_normal">Remover a importância</string>
+@@ -1348,7 +1348,7 @@
+     <string name="settings_version">Versão</string>
+     <string name="share_link_subject_line">Ingresse na lista compartilhada %1$s por %2$s em %3$s</string>
+     <string name="sign_out_warning">Quando você sair, sua conta neste dispositivo será esquecida até que você entre novamente.</string>
+-    <string name="signin_label_microsoft">Entre com uma conta Microsoft, corporativa ou de estudante.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Tarefa ignorada por %s dias</string>
+     <string name="smart_list_all">Todas</string>
+     <string name="smart_list_assigned_to_me">Atribuído a mim</string>
+diff --git a/res/values-pt-rPT/strings.xml b/res/values-pt-rPT/strings.xml
+index 7d4df60..b13a9c5 100644
+--- a/res/values-pt-rPT/strings.xml
++++ b/res/values-pt-rPT/strings.xml
+@@ -715,7 +715,7 @@
+     <string name="label_loading">A carregar...</string>
+     <string name="label_loading_shared_list">A preparar a lista...</string>
+     <string name="label_logging_out_hint">Estamos a sincronizar as suas alterações finais. Esperamos que o seu dia tenha sido produtivo!</string>
+-    <string name="label_login_input_hint">E-mail ou número de telefone</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Estamos a terminar a sua sessão na aplicação de forma segura. Isto pode demorar alguns momentos. Obrigado pela sua paciência</string>
+     <string name="label_mark_as_important">Marcar como importante</string>
+     <string name="label_mark_as_normal">Remover importância</string>
+@@ -1371,7 +1371,7 @@
+     <string name="settings_version">Versão</string>
+     <string name="share_link_subject_line">Adira à lista partilhada \"%1$s\" criada por \"%2$s\" com o %3$s</string>
+     <string name="sign_out_warning">Quando terminar sessão, iremos esquecer a sua conta neste dispositivo até iniciar sessão novamente.</string>
+-    <string name="signin_label_microsoft">Inicie sessão com uma conta Microsoft, escolar ou profissional.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Tarefa ignorada durante %s dias</string>
+     <string name="smart_list_all">Tudo</string>
+     <string name="smart_list_assigned_to_me">Atribuídas a mim</string>
+diff --git a/res/values-ro/strings.xml b/res/values-ro/strings.xml
+index 63fc26a..0d160f0 100644
+--- a/res/values-ro/strings.xml
++++ b/res/values-ro/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">Se încarcă...</string>
+     <string name="label_loading_shared_list">Pregătim lista...</string>
+     <string name="label_logging_out_hint">Tocmai vă sincronizăm modificările finale. Sperăm că ați avut o zi productivă!</string>
+-    <string name="label_login_input_hint">Adresa de e-mail sau numărul de telefon</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Vă deconectăm în siguranță de la aplicație. Acest lucru poate dura un moment. Vă mulțumim pentru răbdare</string>
+     <string name="label_mark_as_important">Marcați ca important</string>
+     <string name="label_mark_as_normal">Eliminați importanța</string>
+@@ -1208,7 +1208,7 @@
+     <string name="settings_version">Versiune</string>
+     <string name="share_link_subject_line">Alăturați-vă listei partajate \"%1$s\" create de \"%2$s\" în %3$s</string>
+     <string name="sign_out_warning">Când vă deconectați, vom uita contul dvs. de pe acest dispozitiv până când vă conectați din nou.</string>
+-    <string name="signin_label_microsoft">Conectați-vă cu un cont de la locul de muncă sau de la școală sau cu un cont Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Activitate ignorată timp de %s zile</string>
+     <string name="smart_list_all">Toate</string>
+     <string name="smart_list_assigned_to_me">Atribuite mie</string>
+diff --git a/res/values-ru/strings.xml b/res/values-ru/strings.xml
+index 4100075..a27634e 100644
+--- a/res/values-ru/strings.xml
++++ b/res/values-ru/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">Загрузка…</string>
+     <string name="label_loading_shared_list">Подготовка списка...</string>
+     <string name="label_logging_out_hint">Мы просто синхронизируем ваши финальные изменения. Надеемся, у вас был продуктивный день.</string>
+-    <string name="label_login_input_hint">Адрес электронной почты или номер телефона</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Мы безопасно выполняем ваш выход из приложения. Это может занять некоторое время. Благодарим за терпение</string>
+     <string name="label_mark_as_important">Пометить как важную</string>
+     <string name="label_mark_as_normal">Удалить отметку о важности</string>
+@@ -1209,7 +1209,7 @@
+     <string name="settings_version">Версия</string>
+     <string name="share_link_subject_line">Присоединитесь к общему списку \"%1$s\", созданному пользователем %2$s в %3$s</string>
+     <string name="sign_out_warning">После выхода из учетной записи сведения о ней будут удалены с этого устройства до следующего входа.</string>
+-    <string name="signin_label_microsoft">Войти с помощью рабочей или учебной учетной записи либо учетной записи Майкрософт.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Задача пропущена на %s дн.</string>
+     <string name="smart_list_all">Все</string>
+     <string name="smart_list_assigned_to_me">Назначен мне</string>
+diff --git a/res/values-sk/strings.xml b/res/values-sk/strings.xml
+index afc9891..e34bf6b 100644
+--- a/res/values-sk/strings.xml
++++ b/res/values-sk/strings.xml
+@@ -578,7 +578,7 @@
+     <string name="label_loading">Načítava sa...</string>
+     <string name="label_loading_shared_list">Zoznam sa pripravuje...</string>
+     <string name="label_logging_out_hint">Práve synchronizujete svoje finálne zmeny. Dúfame, že ste mali úspešný deň!</string>
+-    <string name="label_login_input_hint">E-mail alebo telefónne číslo</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Bezpečne vás odhlasujeme z aplikácie. Môže to chvíľu trvať. Ďakujeme vám za trpezlivosť</string>
+     <string name="label_mark_as_important">Označiť ako dôležité</string>
+     <string name="label_mark_as_normal">Odstrániť dôležitosť</string>
+@@ -1198,7 +1198,7 @@
+     <string name="settings_version">Verzia</string>
+     <string name="share_link_subject_line">Pridajte sa k zdieľanému zoznamu %1$s, ktorý vytvoril/-a %2$s v aplikácii %3$s</string>
+     <string name="sign_out_warning">Po vašom odhlásení bude konto na tomto zariadení zabudnuté až do nasledujúceho prihlásenia.</string>
+-    <string name="signin_label_microsoft">Prihláste sa pomocou pracovného konta, školského konta alebo konta Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Úloha bola preskočená na %s d</string>
+     <string name="smart_list_all">Všetko</string>
+     <string name="smart_list_assigned_to_me">Priradené mne</string>
+diff --git a/res/values-sl/strings.xml b/res/values-sl/strings.xml
+index 025a0fe..6353042 100644
+--- a/res/values-sl/strings.xml
++++ b/res/values-sl/strings.xml
+@@ -578,7 +578,7 @@
+     <string name="label_loading">Nalaganje …</string>
+     <string name="label_loading_shared_list">Pripravljamo seznam ...</string>
+     <string name="label_logging_out_hint">Sinhroniziramo vaše končne spremembe. Upamo, da je bil vaš dan uspešen!</string>
+-    <string name="label_login_input_hint">E-poštni naslov ali telefonska številka</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Varno vas odjavljamo iz aplikacije. To lahko traja nekaj trenutkov. Zahvaljujemo se vam za potrpežljivost</string>
+     <string name="label_mark_as_important">Označite kot pomembno</string>
+     <string name="label_mark_as_normal">Odstranite pomembnost</string>
+@@ -1198,7 +1198,7 @@
+     <string name="settings_version">Različica</string>
+     <string name="share_link_subject_line">Pridružite se seznamu v skupni rabi »%1$s«, ki ga je oseba »%2$s« ustvarila v aplikaciji %3$s</string>
+     <string name="sign_out_warning">Ko se izpišete, bomo pozabili vaš račun v tej napravi, dokler se ne vpišete znova.</string>
+-    <string name="signin_label_microsoft">Vpišite se s službenim, šolskim ali Microsoftovim računom.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Opravilo bo preskočeno za toliko dni: %s</string>
+     <string name="smart_list_all">Vse</string>
+     <string name="smart_list_assigned_to_me">Dodeljeno meni</string>
+diff --git a/res/values-sq/strings.xml b/res/values-sq/strings.xml
+index 926fd2e..d179f3a 100644
+--- a/res/values-sq/strings.xml
++++ b/res/values-sq/strings.xml
+@@ -570,7 +570,7 @@
+     <string name="label_loading">Duke u ngarkuar...</string>
+     <string name="label_loading_shared_list">Duke përgatitur listën...</string>
+     <string name="label_logging_out_hint">Po sinkronizojmë ndryshimet e tua përfundimtare. Shpresojmë të kesh pasur një ditë të frytshme!</string>
+-    <string name="label_login_input_hint">Emaili ose numri i telefonit</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Po të nxjerrim në mënyrë të sigurt nga aplikacioni. Kjo mund të marrë pak kohë. Faleminderit për durimin.</string>
+     <string name="label_mark_as_important">Shëno si të rëndësishme</string>
+     <string name="label_mark_as_normal">Hiq rëndësinë</string>
+@@ -1186,7 +1186,7 @@
+     <string name="settings_version">Versioni</string>
+     <string name="share_link_subject_line">Bashkohu në listën e bashkëndarë \"%1$s\" nga \"%2$s\" në %3$s</string>
+     <string name="sign_out_warning">Kur të dalësh, do ta harrojmë llogarinë tënde në këtë pajisje derisa të hysh sërish.</string>
+-    <string name="signin_label_microsoft">Hyr me një llogari të punës, të shkollës ose të Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Detyra u kapërcye për %s ditë</string>
+     <string name="smart_list_all">Të gjitha</string>
+     <string name="smart_list_assigned_to_me">Caktuar për mua</string>
+diff --git a/res/values-sr-rRS/strings.xml b/res/values-sr-rRS/strings.xml
+index 297150f..351b52b 100644
+--- a/res/values-sr-rRS/strings.xml
++++ b/res/values-sr-rRS/strings.xml
+@@ -500,7 +500,7 @@
+     <string name="label_loading">Učitavanje...</string>
+     <string name="label_loading_shared_list">Pripremanje liste...</string>
+     <string name="label_logging_out_hint">Sinhronizujemo vaše konačne promene. Nadamo se da ste imali produktivan dan!</string>
+-    <string name="label_login_input_hint">Adresa e-pošte ili broj telefona</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Bezbedno vas odjavljujemo iz aplikacije. Ovo može da potraje malo. Hvala vam na strpljenju</string>
+     <string name="label_mark_as_important">Označi kao važno</string>
+     <string name="label_mark_as_normal">Ukloni važnost</string>
+@@ -1078,7 +1078,7 @@
+     <string name="settings_version">Verzija</string>
+     <string name="share_link_subject_line">Pridružite se deljenoj listi „%1$s\" čiji je vlasnik „%2$s\" u aplikaciji %3$s</string>
+     <string name="sign_out_warning">Kada se odjavite, zaboravićemo vaš nalog na ovom uređaju dok se ponovo ne prijavite.</string>
+-    <string name="signin_label_microsoft">Prijavite se pomoću poslovnog, školskog ili Microsoft naloga.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Zadatak je preskočen na %s dana</string>
+     <string name="smart_list_all">Sve</string>
+     <string name="smart_list_assigned_to_me">Dodeljeno meni</string>
+diff --git a/res/values-sv/strings.xml b/res/values-sv/strings.xml
+index f3d7949..592dd19 100644
+--- a/res/values-sv/strings.xml
++++ b/res/values-sv/strings.xml
+@@ -79,6 +79,16 @@
+     <string name="button_agree">Jag accepterar</string>
+     <string name="button_autosuggest_off">Inaktivera förslag</string>
+     <string name="button_autosuggest_on">Aktivera förslag</string>
++    <!-- PATCH: clear completed -->
++    <string name="clear_completed_title">Rensa slutförda uppgifter</string>
++    <string name="clear_completed_message">Ta bort %d slutförda uppgifter från listan? Det går inte att ångra.</string>
++    <string name="clear_completed_none">Det finns inga slutförda uppgifter i listan.</string>
++    <!-- PATCH: server per account -->
++    <string name="server_hint">Server (t.ex. todo.example.com)</string>
++    <string name="server_error_empty">Ange adressen till din To Do-server.</string>
++    <string name="server_error_invalid">Det ser inte ut som en serveradress.</string>
++    <string name="server_error_http">Använd https:// (okrypterad http är inte tillåten).</string>
++    <string name="server_error_unreachable">Hittar ingen To Do-server på den här adressen.</string>
+     <string name="button_cancel">Avbryt</string>
+     <string name="button_choose_theme">Ändra tema</string>
+     <string name="button_clear_all">Avmarkera alla</string>
+@@ -428,11 +438,11 @@
+     <string name="intelligence_list_suggestions">Listförslag</string>
+     <string name="intelligence_list_suggestions_with_label">Listförslag (beta)</string>
+     <string name="intune_account_disallowed">Din organisation tillåter inte att kontot loggar in på appen.</string>
+-    <string name="intune_account_disallowed_fmt">"Din organisation tillåter inte att kontot loggar in på appen.
+-
++    <string name="intune_account_disallowed_fmt">"Din organisation tillåter inte att kontot loggar in på appen.
++
+ %1$s läggs inte till."</string>
+-    <string name="intune_account_removed_fmt">"Din organisation tillåter inte att kontot loggar in på appen.
+-
++    <string name="intune_account_removed_fmt">"Din organisation tillåter inte att kontot loggar in på appen.
++
+ %1$s tas bort."</string>
+     <string name="intune_allowed_account_explanation">Din organisation tillåter endast att vissa konton loggar in på appen.</string>
+     <string name="intune_allowed_accounts_description">Endast kontona i listan kan loggas in.</string>
+@@ -589,7 +599,7 @@
+     <string name="label_loading">Läser in...</string>
+     <string name="label_loading_shared_list">Listan förbereds...</string>
+     <string name="label_logging_out_hint">Dina slutliga ändringar synkroniseras just nu. Hoppas att du har haft en produktiv dag!</string>
+-    <string name="label_login_input_hint">E-post eller telefonnummer</string>
++    <string name="label_login_input_hint">E-post eller användarnamn</string>
+     <string name="label_logout_inprogress">Vi loggar ut dig från appen på ett säkert sätt. Det kan ta en stund. Tack för ditt tålamod</string>
+     <string name="label_mark_as_important">Markera som viktigt</string>
+     <string name="label_mark_as_normal">Ta bort prioritet</string>
+@@ -1209,7 +1219,7 @@
+     <string name="settings_version">Version</string>
+     <string name="share_link_subject_line">Anslut till den delade listan %1$s av %2$s i %3$s</string>
+     <string name="sign_out_warning">När du loggar ut glömmer vi ditt konto på den här enheten tills du loggar in igen.</string>
+-    <string name="signin_label_microsoft">Logga in med ett arbets- eller skolkonto eller ett Microsoft-konto.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Uppgiften hoppades över i %s dagar</string>
+     <string name="smart_list_all">Alla</string>
+     <string name="smart_list_assigned_to_me">Tilldelat till mig</string>
+@@ -1287,8 +1297,8 @@
+     <string name="summary_description">Sammanfattning</string>
+     <string name="tab">Flik</string>
+     <string name="tablist_description">Fliklista</string>
+-    <string name="task_autosuggest_description">"När du skriver får du förslag från din slutförda lista så att du snabbt kan lägga till dem.
+-
++    <string name="task_autosuggest_description">"När du skriver får du förslag från din slutförda lista så att du snabbt kan lägga till dem.
++
+ Dölj förslag genom att trycka på de tre punkterna > Inaktivera förslag."</string>
+     <string name="task_autosuggest_heading">Lägg till uppgifter med ett enda tryck</string>
+     <string name="task_autosuggest_survey_comment_question">Berätta mer. Vilka ändringar eller förbättringar skulle du vilja se?</string>
+@@ -1367,14 +1377,14 @@ Dölj förslag genom att trycka på de tre punkterna > Inaktivera förslag."</st
+     <string name="wg_offline_ssp_install_required_message_ngms">Om du vill använda ditt arbets- eller skolkonto med den här appen måste du installera Microsoft Intune Företagsportal-appen. Välj Läs mer för att avgöra var du kan hämta Företagsportal appen från.</string>
+     <string name="wg_offline_ssp_removed_notify_system_wipe">Organisationen har tagit bort sina data som är kopplade till den här appen eftersom data eller program på Microsoft Intune-företagsportalen har tagits bort. Programmet stängs nu. Om du vill ansluta på nytt måste du logga in med ditt arbets- eller skolkonto.</string>
+     <string name="wg_offline_ssp_removed_notify_wipe">Organisationen har tagit bort sina data som är kopplade till den här appen eftersom Microsoft Intune-företagsportalsdata eller programmet har tagits bort. Om du vill ansluta på nytt måste du logga in med ditt arbets- eller skolkonto.</string>
+-    <string name="whats_new_skip_all_description">"Nu kan du rensa missade återkommande uppgifter och hoppa till den aktuella aktiviteten med bara ett klick.
++    <string name="whats_new_skip_all_description">"Nu kan du rensa missade återkommande uppgifter och hoppa till den aktuella aktiviteten med bara ett klick.
+ Du får nu påminnelser även om du missar att markera en återkommande uppgift som slutförd."</string>
+     <string name="whats_new_skip_all_title">Missade du återkommande uppgifter?</string>
+     <string name="whatsnew_custom_background_description">Ange ett eget foto från galleriet som bakgrund i listan. Gå till Listinställningar, tryck på Ändra tema, välj Anpassat och välj ett foto i galleriet för att ange som bakgrund.</string>
+     <string name="whatsnew_custom_background_title">Anpassad bakgrund för listor</string>
+     <string name="whatsnew_task_duplicate_description">Markera uppgifter genom att trycka länge på dem och trycka på menyn med 3 punkter. I menyalternativen väljer du Kopiera och väljer mållistan för att skapa kopior av dina uppgifter.</string>
+     <string name="whatsnew_task_duplicate_title">Skapa kopior på dina uppgifter.</string>
+-    <string name="whatsnew_widget_description">"Anpassa widgeten för To Do.
++    <string name="whatsnew_widget_description">"Anpassa widgeten för To Do.
+ Tryck på inställningsikonen i widgetens övre högra hörn för att ange ogenomskinlighet och teckenstorlek och för att justera hur du visar aktiviteter."</string>
+     <string name="whatsnew_widget_title">Anpassa din To Do-widget</string>
+     <string name="widget_config_font_large">Stor</string>
+diff --git a/res/values-sw/strings.xml b/res/values-sw/strings.xml
+index 12e0447..ce964f5 100644
+--- a/res/values-sw/strings.xml
++++ b/res/values-sw/strings.xml
+@@ -456,7 +456,7 @@
+     <string name="label_loading">Inapakia...</string>
+     <string name="label_loading_shared_list">Inatayarisha orodha...</string>
+     <string name="label_logging_out_hint">Tunalandanisha mabadiliko yako ya mwisho. Tunatumai ulikuwa na siku njema!</string>
+-    <string name="label_login_input_hint">Barua pepe au nambari ya simu</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_mark_as_important">Tia alama kuwa muhimu</string>
+     <string name="label_mark_as_normal">Ondoa umuhimu</string>
+     <string name="label_me">Mimi</string>
+@@ -957,7 +957,7 @@
+     <string name="settings_version">Toleo</string>
+     <string name="share_link_subject_line">Tafadhali jiunge kwenye orodha iliyoshirikiwa \"%1$s\" kufikia \"%2$s\" katika %3$s</string>
+     <string name="sign_out_warning">Unapotoka tutasahau akaunti yako kwenye kifaa hiki hadi unapoingia tena.</string>
+-    <string name="signin_label_microsoft">Ingia ukitumia akaunti ya Microsoft ya kazini au shuleni.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="smart_list_all">All</string>
+     <string name="smart_list_assigned_to_me">Ulizotengewa</string>
+     <string name="smart_list_completed">Completed</string>
+diff --git a/res/values-ta/strings.xml b/res/values-ta/strings.xml
+index 1b7e8fd..2dce1bc 100644
+--- a/res/values-ta/strings.xml
++++ b/res/values-ta/strings.xml
+@@ -570,7 +570,7 @@
+     <string name="label_loading">ஏற்றுகிறது...</string>
+     <string name="label_loading_shared_list">பட்டியல் தயாராகிறது...</string>
+     <string name="label_logging_out_hint">உங்கள் இறுதி மாற்றங்களை ஒத்திசைக்கிறோம். ஆக்கபூர்வமான நாளாக அமைந்தது என நம்புகிறோம்!</string>
+-    <string name="label_login_input_hint">மின்னஞ்சல் அல்லது தொலைபேசி எண்</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">பயன்பாட்டிலிருந்து உங்களைப் பாதுகாப்பாக வெளியேற்றுகிறோம். இதற்குச் சிறிது நேரம் ஆகலாம். உங்கள் பொறுமைக்கு நன்றி</string>
+     <string name="label_mark_as_important">முக்கியம் என குறிக்கவும்</string>
+     <string name="label_mark_as_normal">முக்கிய நிலையை அகற்றவும்</string>
+@@ -1186,7 +1186,7 @@
+     <string name="settings_version">பதிப்பு</string>
+     <string name="share_link_subject_line">%3$s-இல் \"%2$s\"-இன் \"%1$s\" பகிர்ந்தப் பட்டியலில் இணையவும்</string>
+     <string name="sign_out_warning">நீங்கள் வெளியேறும் போது, மீண்டும் உள்நுழையும் வரை இந்தச் சாதனத்தில் உங்கள் கணக்கை மறந்துவிடுவோம்.</string>
+-    <string name="signin_label_microsoft">பணி, பள்ளி அல்லது Microsoft கணக்கு மூலம் உள்நுழையவும்.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">%s நாட்களுக்கு பணி தவிர்க்கப்பட்டது</string>
+     <string name="smart_list_all">அனைத்தும்</string>
+     <string name="smart_list_assigned_to_me">எனக்கு ஒதுக்கியது</string>
+diff --git a/res/values-te/strings.xml b/res/values-te/strings.xml
+index a2a7cb9..2201316 100644
+--- a/res/values-te/strings.xml
++++ b/res/values-te/strings.xml
+@@ -570,7 +570,7 @@
+     <string name="label_loading">లోడ్ అవుతోంది...</string>
+     <string name="label_loading_shared_list">జాబితాని సిద్ధం చేస్తోంది...</string>
+     <string name="label_logging_out_hint">మేము మీ తుది మార్పులను సమకాలీకరిస్తున్నాము. మీరు ఉత్పాదక రోజుని కలిగి ఉన్నారని అనుకుంటున్నాము!</string>
+-    <string name="label_login_input_hint">ఇమెయిల్ లేదా ఫోన్ నంబర్</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">మేము మిమ్మల్ని అప్లికేషన్ నుండి సురక్షితంగా లాగ్ అవుట్ చేస్తున్నాము. దీనికి కొంత సమయం పట్టవచ్చు. మీ ఓర్పుకు మా ధన్యవాదములు</string>
+     <string name="label_mark_as_important">ముఖ్యమైనదిగా గుర్తు పెట్టు</string>
+     <string name="label_mark_as_normal">ప్రాముఖ్యతను తీసివేయండి</string>
+@@ -1187,7 +1187,7 @@
+     <string name="settings_version">వెర్షన్</string>
+     <string name="share_link_subject_line">దయచేసి %3$sలో \"%2$s\" సృష్టించిన భాగస్వామ్య జాబితా \"%1$s\"లో చేరండి</string>
+     <string name="sign_out_warning">మీరు సైన్ అవుట్ చేసిన తర్వాత, మీరు మళ్లీ సైన్ ఇన్ చేసే వరకు ఈ పరికరంలో మేము మీ ఖాతాని మర్చిపోతాము.</string>
+-    <string name="signin_label_microsoft">కార్యాలయం, పాఠశాల లేదా Microsoft ఖాతాతో సైన్ ఇన్ చేయండి.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">%s రోజుల పాటు విధి దాటవేయబడింది</string>
+     <string name="smart_list_all">అన్నీ</string>
+     <string name="smart_list_assigned_to_me">నాకు కేటాయించినవి</string>
+diff --git a/res/values-th/strings.xml b/res/values-th/strings.xml
+index e22b2cd..64c44dc 100644
+--- a/res/values-th/strings.xml
++++ b/res/values-th/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">กำลังโหลด...</string>
+     <string name="label_loading_shared_list">กำลังเตรียมรายการให้พร้อม...</string>
+     <string name="label_logging_out_hint">เรากำลังซิงค์การเปลี่ยนแปลงขั้นสุดท้าย หวังว่าคุณได้ทำอะไรได้มากมายในวันนี้!</string>
+-    <string name="label_login_input_hint">อีเมลหรือหมายเลขโทรศัพท์</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">เรากำลังนำคุณออกจากระบบแอปอย่างปลอดภัย การดำเนินการนี้อาจใช้เวลาสักครู่ ขอบคุณที่อดทนรอ</string>
+     <string name="label_mark_as_important">ทำเครื่องหมายว่าสำคัญ</string>
+     <string name="label_mark_as_normal">เอาความสำคัญออก</string>
+@@ -1209,7 +1209,7 @@
+     <string name="settings_version">เวอร์ชัน</string>
+     <string name="share_link_subject_line">โปรดเข้าร่วมรายการที่แชร์ %1$sโดย %2$s ใน %3$s</string>
+     <string name="sign_out_warning">เมื่อคุณลงชื่อออก เราจะลืมบัญชีของคุณบนอุปกรณ์นี้ได้จนกว่าคุณจะลงชื่อเข้าใช้อีกครั้ง</string>
+-    <string name="signin_label_microsoft">ลงชื่อเข้าใช้ด้วยบัญชีที่ทำงาน โรงเรียน หรือ Microsoft</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">งานที่ข้ามไปเป็นเวลา %s วัน</string>
+     <string name="smart_list_all">ทั้งหมด</string>
+     <string name="smart_list_assigned_to_me">มอบหมายให้ฉัน</string>
+diff --git a/res/values-tr/strings.xml b/res/values-tr/strings.xml
+index 8a55717..77d493d 100644
+--- a/res/values-tr/strings.xml
++++ b/res/values-tr/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">Yükleniyor...</string>
+     <string name="label_loading_shared_list">Liste hazırlanıyor...</string>
+     <string name="label_logging_out_hint">Son değişikliklerinizi eşitliyoruz. Verimli bir gün geçirdiğinizi umarız!</string>
+-    <string name="label_login_input_hint">E-posta veya telefon numarası</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Uygulama oturumunuzu güvenli bir şekilde kapatıyoruz. Bu işlem biraz zaman alabilir. Sabrınız için teşekkür ederiz</string>
+     <string name="label_mark_as_important">Önemli olarak işaretle</string>
+     <string name="label_mark_as_normal">Önem düzeyini kaldır</string>
+@@ -1209,7 +1209,7 @@
+     <string name="settings_version">Sürüm</string>
+     <string name="share_link_subject_line">\"%2$s\" tarafından %3$s ile oluşturulan \"%1$s\" paylaşılan listesine katılın</string>
+     <string name="sign_out_warning">Oturumu kapattığınızda, yeniden oturum açana kadar hesabınız bu cihazda unutulur.</string>
+-    <string name="signin_label_microsoft">İş, okul veya Microsoft hesabıyla oturum açın.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Görev %s gün atlandı</string>
+     <string name="smart_list_all">Tümü</string>
+     <string name="smart_list_assigned_to_me">Bana atanmış</string>
+diff --git a/res/values-uk/strings.xml b/res/values-uk/strings.xml
+index 88a77b9..0a00139 100644
+--- a/res/values-uk/strings.xml
++++ b/res/values-uk/strings.xml
+@@ -578,7 +578,7 @@
+     <string name="label_loading">Завантаження...</string>
+     <string name="label_loading_shared_list">Підготовка списку…</string>
+     <string name="label_logging_out_hint">Триває синхронізація остаточних змін. Сподіваємось, день був продуктивний!</string>
+-    <string name="label_login_input_hint">Адреса електронної пошти або номер телефону</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Ми допомагаємо безпечно вийти з програми. Це може зайняти певний час. Дякуємо за терпіння</string>
+     <string name="label_mark_as_important">Позначити як важливу</string>
+     <string name="label_mark_as_normal">Вилучити позначку важливості</string>
+@@ -1198,7 +1198,7 @@
+     <string name="settings_version">Версія</string>
+     <string name="share_link_subject_line">Приєднуйтеся до спільного списку %1$s, який %2$s створив(ла) в %3$s</string>
+     <string name="sign_out_warning">Коли ви вийдете, пристрій забуде ваш обліковий запис, доки ви не ввійдете знову.</string>
+-    <string name="signin_label_microsoft">Увійдіть за допомогою облікового запису Microsoft або робочого чи навчального облікового запису.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Завдання пропущено на %s дн.</string>
+     <string name="smart_list_all">Усі</string>
+     <string name="smart_list_assigned_to_me">Призначено мені</string>
+diff --git a/res/values-ur/strings.xml b/res/values-ur/strings.xml
+index 848812e..c720f22 100644
+--- a/res/values-ur/strings.xml
++++ b/res/values-ur/strings.xml
+@@ -570,7 +570,7 @@
+     <string name="label_loading">لوڈ ہو رہا ہے۔۔۔</string>
+     <string name="label_loading_shared_list">فہرست تیار کر رہا ہے۔۔۔</string>
+     <string name="label_logging_out_hint">ہم بس آپ کی حتمی تبدیلیوں کو ہم وقت ساز کر رہے ہیں۔ امید ہے کہ آپ کا ایک فائدہ مند دن تھا!</string>
+-    <string name="label_login_input_hint">ای میل یا فون نمبر</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">ہم آپ کو ایپ سے محفوظ طور پر لاگ آؤٹ کر رہے ہیں۔ اس میں کچھ وقت لگ سکتا ہے۔ آپ کے صبر کا شکریہ</string>
+     <string name="label_mark_as_important">بطور اہم نشان زد کریں</string>
+     <string name="label_mark_as_normal">اہمیت ہٹائیں</string>
+@@ -1186,7 +1186,7 @@
+     <string name="settings_version">ورژن</string>
+     <string name="share_link_subject_line">براہ مہربانی %3$s میں \"%2$s\" کی طرف سے حصہ دارانہ فہرست \"%1$s\" میں شامل ہوں</string>
+     <string name="sign_out_warning">آپ کے سائن آؤٹ ہونے پر ہم اس آلہ پر آپ کے اکاؤنٹ کو بھول جائیں گے جب تک آپ دوبارہ سائن ان نہیں کرتے۔</string>
+-    <string name="signin_label_microsoft">ایک کام یا اسکول، یا Microsoft اکاؤنٹ کے ساتھ سائن ان کریں۔</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">ٹاسک کو %s دنوں کے لئے چھوڑ دیا گیا</string>
+     <string name="smart_list_all">تمام</string>
+     <string name="smart_list_assigned_to_me">مجھے تفویض کیا گیا</string>
+diff --git a/res/values-uz-rUZ/strings.xml b/res/values-uz-rUZ/strings.xml
+index 2a5d28b..6de7da1 100644
+--- a/res/values-uz-rUZ/strings.xml
++++ b/res/values-uz-rUZ/strings.xml
+@@ -500,7 +500,7 @@
+     <string name="label_loading">Yuklanmoqda...</string>
+     <string name="label_loading_shared_list">Ro‘yxat tayyorlanmoqda...</string>
+     <string name="label_logging_out_hint">"So'nggi o'zgartirishlaringizni sinxronlamoqdamiz. Kuningiz unumli bo'ldi degan umiddamiz!"</string>
+-    <string name="label_login_input_hint">E-pochta yoki telefon raqami</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Biz sizni ilovadan xavfsiz tarzda chiqarmoqdamiz. Bu biroz vaqt olishi mumkin. Sabringiz uchun rahmat</string>
+     <string name="label_mark_as_important">Muhim deb belgilash</string>
+     <string name="label_mark_as_normal">Muhim emas deb belgilash</string>
+@@ -1040,7 +1040,7 @@
+     <string name="settings_version">Versiya</string>
+     <string name="share_link_subject_line">%3$s xizmatida \"%2$s\" ulashgan \"%1$s\" umumiy ro‘yxatga qo‘shiling</string>
+     <string name="sign_out_warning">Tizimdan chiqsangiz ushbu qurilmada hisobingiz qayta kirguningizgacha unutiladi.</string>
+-    <string name="signin_label_microsoft">Microsoft, ishchi yoki maktab hisobi bilan kiring.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Vazifa %s kunga oʻtkazib yuborildi</string>
+     <string name="smart_list_all">Hammasi</string>
+     <string name="smart_list_assigned_to_me">Menga tayinlangan</string>
+diff --git a/res/values-vi/strings.xml b/res/values-vi/strings.xml
+index b095703..9f6f537 100644
+--- a/res/values-vi/strings.xml
++++ b/res/values-vi/strings.xml
+@@ -589,7 +589,7 @@
+     <string name="label_loading">Đang tải...</string>
+     <string name="label_loading_shared_list">Đang chuẩn bị danh sách...</string>
+     <string name="label_logging_out_hint">Chúng tôi vừa mới đồng bộ các thay đổi cuối cùng của bạn. Hy vọng bạn đã có một ngày làm việc hiệu quả!</string>
+-    <string name="label_login_input_hint">Email hoặc số điện thoại</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">Chúng tôi đang đăng xuất bạn khỏi ứng dụng một cách an toàn. Thao tác này có thể mất chút thời gian. Cảm ơn bạn đã kiên nhẫn</string>
+     <string name="label_mark_as_important">Đánh dấu là quan trọng</string>
+     <string name="label_mark_as_normal">Loại bỏ mức độ quan trọng</string>
+@@ -1208,7 +1208,7 @@
+     <string name="settings_version">Phiên bản</string>
+     <string name="share_link_subject_line">Vui lòng tham gia danh sách dùng chung \"%1$s\" do \"%2$s\" tạo trong %3$s</string>
+     <string name="sign_out_warning">Khi bạn đăng xuất, chúng tôi sẽ không ghi nhớ tài khoản của bạn trên thiết bị này cho đến khi bạn đăng nhập lại.</string>
+-    <string name="signin_label_microsoft">Đăng nhập bằng tài khoản cơ quan, trường học hoặc Microsoft.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Đã bỏ qua nhiệm vụ trong %s ngày</string>
+     <string name="smart_list_all">Tất cả</string>
+     <string name="smart_list_assigned_to_me">Đã giao cho tôi</string>
+diff --git a/res/values-zh-rCN/strings.xml b/res/values-zh-rCN/strings.xml
+index 2175c5a..8f0b6d4 100644
+--- a/res/values-zh-rCN/strings.xml
++++ b/res/values-zh-rCN/strings.xml
+@@ -708,7 +708,7 @@
+     <string name="label_loading">加载中...</string>
+     <string name="label_loading_shared_list">正在准备列表...</string>
+     <string name="label_logging_out_hint">我们正在同步你最后的更改。祝你度过富有工作效率的一天!</string>
+-    <string name="label_login_input_hint">电子邮件或电话号码</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">我们正在安全地注销你的应用。这可能需要一些时间。感谢你的耐心等待</string>
+     <string name="label_mark_as_important">标记为重要</string>
+     <string name="label_mark_as_normal">删除重要标记</string>
+@@ -1367,7 +1367,7 @@
+     <string name="settings_version">版本</string>
+     <string name="share_link_subject_line">请在 %3$s 中加入\"%2$s\"的共享列表\"%1$s\"</string>
+     <string name="sign_out_warning">注销后，此设备不会记住你的帐户，直到你再次登录为止。</string>
+-    <string name="signin_label_microsoft">请使用工作帐户、学校帐户或 Microsoft 帐户登录。</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">已跳过任务 %s 天</string>
+     <string name="smart_list_all">全部</string>
+     <string name="smart_list_assigned_to_me">已分配给我</string>
+diff --git a/res/values-zh-rTW/strings.xml b/res/values-zh-rTW/strings.xml
+index 580ff4f..0d14103 100644
+--- a/res/values-zh-rTW/strings.xml
++++ b/res/values-zh-rTW/strings.xml
+@@ -719,7 +719,7 @@
+     <string name="label_loading">正在載入...</string>
+     <string name="label_loading_shared_list">正在準備清單...</string>
+     <string name="label_logging_out_hint">我們剛同步處理您的最終變更。希望您有極具生產力的一天!</string>
+-    <string name="label_login_input_hint">電子郵件或電話號碼</string>
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">我們會安全地將您登出應用程式。這可能需要一點時間。感謝您的耐心等候</string>
+     <string name="label_mark_as_important">標示為重要</string>
+     <string name="label_mark_as_normal">移除重要性</string>
+@@ -1377,7 +1377,7 @@
+     <string name="settings_version">版本</string>
+     <string name="share_link_subject_line">請加入 \"%2$s\" 在 %3$s 所建立的清單 \"%1$s\"</string>
+     <string name="sign_out_warning">除非您重新登入，否則此裝置將不會在您登出時記住您的帳戶。</string>
+-    <string name="signin_label_microsoft">使用公司、學校或 Microsoft 帳戶登入。</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">已跳過工作 %s 天</string>
+     <string name="smart_list_all">全部</string>
+     <string name="smart_list_assigned_to_me">指派給我</string>
+diff --git a/res/values/ids.xml b/res/values/ids.xml
+index 7dcd5c3..fcbe2a6 100644
+--- a/res/values/ids.xml
++++ b/res/values/ids.xml
+@@ -95,6 +95,10 @@
+     <id name="accounts_recycler_view" />
+     <id name="action0" />
+     <id name="action_autosuggest_toggle" />
++    <!-- PATCH: clear completed (looked up by name at runtime, see patches-src) -->
++    <id name="action_clear_completed" />
++    <!-- PATCH: server per account (sign-in screen field, looked up by name in com.harteex.todos.Server) -->
++    <id name="server_edit_text" />
+     <id name="action_bar" />
+     <id name="action_bar_activity_content" />
+     <id name="action_bar_carousel" />
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 6563cfb..b4446a2 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -99,6 +99,16 @@
+     <string name="button_agree">I Agree</string>
+     <string name="button_autosuggest_off">Turn off suggestions</string>
+     <string name="button_autosuggest_on">Turn on suggestions</string>
++    <!-- PATCH: clear completed (looked up by name at runtime, see patches-src) -->
++    <string name="clear_completed_title">Clear completed tasks</string>
++    <string name="clear_completed_message">Delete %d completed tasks from this list? This can\'t be undone.</string>
++    <string name="clear_completed_none">There are no completed tasks in this list.</string>
++    <!-- PATCH: server per account (sign-in screen, com.harteex.todos.Server) -->
++    <string name="server_hint">Server (e.g. todo.example.com)</string>
++    <string name="server_error_empty">Enter the address of your To Do server.</string>
++    <string name="server_error_invalid">This doesn\'t look like a server address.</string>
++    <string name="server_error_http">Use https:// (unencrypted http isn\'t allowed).</string>
++    <string name="server_error_unreachable">Can\'t reach a To Do server at this address.</string>
+     <string name="button_cancel">Cancel</string>
+     <string name="button_choose_theme">Change theme</string>
+     <string name="button_clear_all">Clear all</string>
+@@ -186,7 +196,7 @@
+     <string name="call_notification_ongoing_text">Ongoing call</string>
+     <string name="call_notification_screening_text">Screening an incoming call</string>
+     <string name="catalyst_change_bundle_location">Change Bundle Location</string>
+-    <string name="catalyst_copy_button">"Copy
++    <string name="catalyst_copy_button">"Copy
+ "</string>
+     <string name="catalyst_debug_connecting">Connecting to debugger...</string>
+     <string name="catalyst_debug_error">Failed to connect to debugger!</string>
+@@ -194,7 +204,7 @@
+     <string name="catalyst_debug_open_disabled">Connect to the bundler to debug JavaScript</string>
+     <string name="catalyst_dev_menu_header">React Native Dev Menu (%1$s)</string>
+     <string name="catalyst_dev_menu_sub_header">Running %1$s</string>
+-    <string name="catalyst_dismiss_button">"Dismiss
++    <string name="catalyst_dismiss_button">"Dismiss
+ (ESC)"</string>
+     <string name="catalyst_heap_capture">Capture Heap</string>
+     <string name="catalyst_hot_reloading">Enable Fast Refresh</string>
+@@ -207,7 +217,7 @@
+     <string name="catalyst_perf_monitor">Show Perf Monitor</string>
+     <string name="catalyst_perf_monitor_stop">Hide Perf Monitor</string>
+     <string name="catalyst_reload">Reload</string>
+-    <string name="catalyst_reload_button">"Reload
++    <string name="catalyst_reload_button">"Reload
+ (R, R)"</string>
+     <string name="catalyst_reload_error">Failed to load bundle. Try restarting the bundler or reconnecting your device.</string>
+     <string name="catalyst_report_button">Report</string>
+@@ -619,11 +629,11 @@
+     <string name="intelligence_list_suggestions">List suggestions</string>
+     <string name="intelligence_list_suggestions_with_label">List suggestions (beta)</string>
+     <string name="intune_account_disallowed">Your organization does not allow this account to sign in to this app.</string>
+-    <string name="intune_account_disallowed_fmt">"Your organization does not allow this account to sign in to this app.
+-
++    <string name="intune_account_disallowed_fmt">"Your organization does not allow this account to sign in to this app.
++
+ %1$s will not be added."</string>
+-    <string name="intune_account_removed_fmt">"Your organization does not allow this account to sign in to this app.
+-
++    <string name="intune_account_removed_fmt">"Your organization does not allow this account to sign in to this app.
++
+ %1$s will be removed."</string>
+     <string name="intune_allowed_account_explanation">Your organization only allows certain accounts to sign in to this app.</string>
+     <string name="intune_allowed_accounts_description">Only the listed accounts may sign-in.</string>
+@@ -786,7 +796,8 @@
+     <string name="label_loading">Loading...</string>
+     <string name="label_loading_shared_list">Getting list ready...</string>
+     <string name="label_logging_out_hint">We’re just syncing your final changes. Hope you had a productive day!</string>
+-    <string name="label_login_input_hint">Email or phone number</string>
++    <!-- PATCH: sign-in texts for our server (all languages) -->
++    <string name="label_login_input_hint">Email or username</string>
+     <string name="label_logout_inprogress">We are securely logging you out of the app. This may take a moment. Thank you for your patience</string>
+     <string name="label_mark_as_important">Mark as important</string>
+     <string name="label_mark_as_normal">Remove importance</string>
+@@ -1464,7 +1475,7 @@
+     <string name="share_link_subject_line">Please join shared list \"%1$s\" by \"%2$s\" in %3$s</string>
+     <string name="side_sheet_behavior">com.microsoft.fluentui.drawer.SideSheetBehavior</string>
+     <string name="sign_out_warning">"When you sign out we'll forget your account on this device until you sign in again."</string>
+-    <string name="signin_label_microsoft">Sign in with a work, school, or Microsoft account.</string>
++    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
+     <string name="skip_to_latest_task_skipped_multiple_days">Task skipped for %s days</string>
+     <string name="smart_list_all">All</string>
+     <string name="smart_list_assigned_to_me">Assigned to me</string>
+@@ -1548,8 +1559,8 @@
+     <string name="tab">Tab</string>
+     <string name="tab_content_description">"  tab %1$d of %2$d"</string>
+     <string name="tablist_description">Tab List</string>
+-    <string name="task_autosuggest_description">"As you type, get suggestions from your completed list so you can quickly add them.
+-
++    <string name="task_autosuggest_description">"As you type, get suggestions from your completed list so you can quickly add them.
++
+ Hide suggestions by tapping the three dots > Turn off suggestions."</string>
+     <string name="task_autosuggest_heading">Add tasks in one tap</string>
+     <string name="task_autosuggest_survey_comment_question">Please tell us more. What changes or improvements would you like to see?</string>
+@@ -1639,14 +1650,14 @@ Hide suggestions by tapping the three dots > Turn off suggestions."</string>
+     <string name="wg_offline_ssp_install_required_message_ngms">To use your work or school account with this app, you must install the Microsoft Intune Company Portal app. Choose “Learn More” to determine where you can get the Company Portal app from.</string>
+     <string name="wg_offline_ssp_removed_notify_system_wipe">Your organization has removed its data associated with this app because the Microsoft Intune Company Portal data or application was removed. This application will now close. To reconnect, you must sign-in with your work or school account.</string>
+     <string name="wg_offline_ssp_removed_notify_wipe">Your organization has removed its data associated with this app because the Microsoft Intune Company Portal data or application was removed. To reconnect, you must sign-in with your work or school account.</string>
+-    <string name="whats_new_skip_all_description">"Now you can clean up missed recurring tasks and skip to the current task with just one click.
++    <string name="whats_new_skip_all_description">"Now you can clean up missed recurring tasks and skip to the current task with just one click.
+ You will now get reminders even if you miss marking a recurring task as complete."</string>
+     <string name="whats_new_skip_all_title">Missed recurring tasks?</string>
+     <string name="whatsnew_custom_background_description">Set your own photo from your gallery as the background of your list. Go to List Settings, tap on Change Theme, select Custom, and pick a photo from your gallery to set as the background.</string>
+     <string name="whatsnew_custom_background_title">Custom background for lists</string>
+     <string name="whatsnew_task_duplicate_description">Select tasks by long pressing on them and tap on the 3 dots menu. From the menu options, select copy and choose your destination list to create copies of your tasks.</string>
+     <string name="whatsnew_task_duplicate_title">Create copies of your tasks.</string>
+-    <string name="whatsnew_widget_description">"Personalize your To Do widget.
++    <string name="whatsnew_widget_description">"Personalize your To Do widget.
+ Tap the settings icon in the top right corner of the widget to set opacity and font size, and to adjust how you view tasks."</string>
+     <string name="whatsnew_widget_title">Customize your To Do widget</string>
+     <string name="widget_config_font_large">Large</string>
+diff --git a/res/xml/shortcuts.xml b/res/xml/shortcuts.xml
+index ae5dde0..45705db 100644
+--- a/res/xml/shortcuts.xml
++++ b/res/xml/shortcuts.xml
+@@ -1,14 +1,15 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <shortcuts
+   xmlns:android="http://schemas.android.com/apk/res/android">
++    <!-- PATCH: targetPackage = our package name (see AndroidManifest.xml) -->
+     <shortcut android:icon="@drawable/ic_search_shortcut" android:enabled="true" android:shortcutId="search" android:shortcutShortLabel="@string/settings_shortcuts_open_search" android:shortcutLongLabel="@string/settings_shortcuts_open_search" android:shortcutDisabledMessage="@string/search_disabled_message">
+-        <intent android:targetPackage="com.microsoft.todos" android:action="android.intent.action.VIEW" android:targetClass="com.microsoft.todos.ui.ShortcutLaunchActivity">
++        <intent android:targetPackage="com.harteex.todos" android:action="android.intent.action.VIEW" android:targetClass="com.microsoft.todos.ui.ShortcutLaunchActivity">
+             <extra android:name="force_login_screen" android:value="true" />
+             <extra android:name="extra_start_mode" android:value="search" />
+         </intent>
+     </shortcut>
+     <shortcut android:icon="@drawable/ic_add_shortcut" android:enabled="true" android:shortcutId="new_todo" android:shortcutShortLabel="@string/settings_shortcuts_new_task" android:shortcutLongLabel="@string/settings_shortcuts_new_task" android:shortcutDisabledMessage="@string/new_todo_disabled_message">
+-        <intent android:targetPackage="com.microsoft.todos" android:action="android.intent.action.VIEW" android:targetClass="com.microsoft.todos.ui.ShortcutLaunchActivity">
++        <intent android:targetPackage="com.harteex.todos" android:action="android.intent.action.VIEW" android:targetClass="com.microsoft.todos.ui.ShortcutLaunchActivity">
+             <extra android:name="force_login_screen" android:value="true" />
+             <extra android:name="extra_start_mode" android:value="new_todo" />
+         </intent>
+diff --git a/smali/com/microsoft/applications/experimentation/ecs/ECSClient.smali b/smali/com/microsoft/applications/experimentation/ecs/ECSClient.smali
+index e90e36a..dd7d32d 100644
+--- a/smali/com/microsoft/applications/experimentation/ecs/ECSClient.smali
++++ b/smali/com/microsoft/applications/experimentation/ecs/ECSClient.smali
+@@ -511,7 +511,8 @@
+     .line 61
+     .line 62
+     .line 63
+-    const-string v1, "https://config.edge.skype.com/config/v1/"
++    # PATCH: no remote feature config from Microsoft (the .invalid host never resolves)
++    const-string v1, "https://server.invalid/ecs/config/v1/"
+ 
+     .line 64
+     .line 65
+diff --git a/smali_classes2/com/microsoft/intune/mam/client/app/AppUtils.smali b/smali_classes2/com/microsoft/intune/mam/client/app/AppUtils.smali
+index 447f370..ed0c968 100644
+--- a/smali_classes2/com/microsoft/intune/mam/client/app/AppUtils.smali
++++ b/smali_classes2/com/microsoft/intune/mam/client/app/AppUtils.smali
+@@ -16,7 +16,8 @@
+ 
+ .field private static final SLEEP_BEFORE_FORCE_KILL_MS:J = 0x2710L
+ 
+-.field private static final TODO_PACKAGE_NAME:Ljava/lang/String; = "com.microsoft.todos"
++# PATCH: own package name (see const-string below)
++.field private static final TODO_PACKAGE_NAME:Ljava/lang/String; = "com.harteex.todos"
+ 
+ .field private static sProcessName:Ljava/lang/String;
+ 
+@@ -1213,7 +1214,8 @@
+ 
+     .line 6
+     .line 7
+-    const-string v0, "com.microsoft.todos"
++    # PATCH: own package name, so Intune still sees us as the To Do app
++    const-string v0, "com.harteex.todos"
+ 
+     .line 8
+     .line 9
+diff --git a/smali_classes2/com/microsoft/todos/auth/MsaSignInActivity$b.smali b/smali_classes2/com/microsoft/todos/auth/MsaSignInActivity$b.smali
+index fe38a09..9e6572b 100644
+--- a/smali_classes2/com/microsoft/todos/auth/MsaSignInActivity$b.smali
++++ b/smali_classes2/com/microsoft/todos/auth/MsaSignInActivity$b.smali
+@@ -167,7 +167,13 @@
+     move-result-object p1
+ 
+     .line 26
+-    const-string v1, "https://login.live.com/oauth20_desktop.srf"
++    # PATCH: self-hosted auth server
++    const-string v1, "https://server.invalid/auth/oauth20_desktop.srf"
++
++    # PATCH: server per account (sign-in: the server typed on the sign-in screen)
++    invoke-static {v1}, Lcom/harteex/todos/Server;->forSignIn(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
+ 
+     .line 27
+     .line 28
+diff --git a/smali_classes2/com/microsoft/todos/auth/MsaSignInActivity.smali b/smali_classes2/com/microsoft/todos/auth/MsaSignInActivity.smali
+index 4472f44..d42e121 100644
+--- a/smali_classes2/com/microsoft/todos/auth/MsaSignInActivity.smali
++++ b/smali_classes2/com/microsoft/todos/auth/MsaSignInActivity.smali
+@@ -434,7 +434,13 @@
+     .line 63
+     .line 64
+     .line 65
+-    const-string v0, "https://login.live.com/oauth20_authorize.srf?"
++    # PATCH: self-hosted auth server
++    const-string v0, "https://server.invalid/auth/oauth20_authorize.srf?"
++
++    # PATCH: server per account (sign-in: the server typed on the sign-in screen)
++    invoke-static {v0}, Lcom/harteex/todos/Server;->forSignIn(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
+ 
+     .line 66
+     .line 67
+@@ -459,7 +465,13 @@
+ 
+     .line 77
+     .line 78
+-    const-string v6, "redirect_uri=https://login.live.com/oauth20_desktop.srf"
++    # PATCH: self-hosted auth server
++    const-string v6, "redirect_uri=https://server.invalid/auth/oauth20_desktop.srf"
++
++    # PATCH: server per account (sign-in: the server typed on the sign-in screen)
++    invoke-static {v6}, Lcom/harteex/todos/Server;->forSignIn(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v6
+ 
+     .line 79
+     .line 80
+@@ -746,7 +758,13 @@
+     .line 83
+     .line 84
+     .line 85
+-    const-string v2, "https://login.live.com/oauth20_authorize.srf?"
++    # PATCH: self-hosted auth server
++    const-string v2, "https://server.invalid/auth/oauth20_authorize.srf?"
++
++    # PATCH: server per account (sign-in: the server typed on the sign-in screen)
++    invoke-static {v2}, Lcom/harteex/todos/Server;->forSignIn(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v2
+ 
+     .line 86
+     .line 87
+@@ -771,7 +789,13 @@
+ 
+     .line 97
+     .line 98
+-    const-string v6, "redirect_uri=https://login.live.com/oauth20_desktop.srf"
++    # PATCH: self-hosted auth server
++    const-string v6, "redirect_uri=https://server.invalid/auth/oauth20_desktop.srf"
++
++    # PATCH: server per account (sign-in: the server typed on the sign-in screen)
++    invoke-static {v6}, Lcom/harteex/todos/Server;->forSignIn(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v6
+ 
+     .line 99
+     .line 100
+@@ -1835,7 +1859,13 @@
+     move-result-object v0
+ 
+     .line 24
+-    const-string v2, "https://login.live.com/oauth20_authorize.srf"
++    # PATCH: self-hosted auth server
++    const-string v2, "https://server.invalid/auth/oauth20_authorize.srf"
++
++    # PATCH: server per account (sign-in: the server typed on the sign-in screen)
++    invoke-static {v2}, Lcom/harteex/todos/Server;->forSignIn(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v2
+ 
+     .line 25
+     .line 26
+@@ -2274,7 +2304,13 @@
+     move-result-object v2
+ 
+     .line 113
+-    const-string v4, "https://login.live.com/oauth20_desktop.srf"
++    # PATCH: self-hosted auth server
++    const-string v4, "https://server.invalid/auth/oauth20_desktop.srf"
++
++    # PATCH: server per account (sign-in: the server typed on the sign-in screen)
++    invoke-static {v4}, Lcom/harteex/todos/Server;->forSignIn(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v4
+ 
+     .line 114
+     .line 115
+diff --git a/smali_classes2/com/microsoft/todos/auth/a4.smali b/smali_classes2/com/microsoft/todos/auth/a4.smali
+index 49a6675..036f70e 100644
+--- a/smali_classes2/com/microsoft/todos/auth/a4.smali
++++ b/smali_classes2/com/microsoft/todos/auth/a4.smali
+@@ -393,7 +393,8 @@
+     move-result-object v0
+ 
+     .line 71
+-    const-string v2, "https://storage.live.com/users/0x%s/myprofile/expressionprofile/profilephoto:UserTileMedium/avatar?ck=1&ex=1&fofoff=1"
++    # PATCH: no avatar from storage.live.com (SSO accounts are off; .invalid never resolves)
++    const-string v2, "https://server.invalid/avatar/%s"
+ 
+     .line 72
+     .line 73
+diff --git a/smali_classes2/com/microsoft/todos/auth/b0$a.smali b/smali_classes2/com/microsoft/todos/auth/b0$a.smali
+index c6d667d..34380b9 100644
+--- a/smali_classes2/com/microsoft/todos/auth/b0$a.smali
++++ b/smali_classes2/com/microsoft/todos/auth/b0$a.smali
+@@ -47,7 +47,13 @@
+     .locals 1
+ 
+     .line 1
+-    const-string v0, "https://login.live.com/oauth20_desktop.srf"
++    # PATCH: self-hosted auth server
++    const-string v0, "https://server.invalid/auth/oauth20_desktop.srf"
++
++    # PATCH: server per account (sign-in: the server typed on the sign-in screen)
++    invoke-static {v0}, Lcom/harteex/todos/Server;->forSignIn(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
+ 
+     .line 2
+     .line 3
+diff --git a/smali_classes2/com/microsoft/todos/auth/b0.smali b/smali_classes2/com/microsoft/todos/auth/b0.smali
+index b76fe72..a79259e 100644
+--- a/smali_classes2/com/microsoft/todos/auth/b0.smali
++++ b/smali_classes2/com/microsoft/todos/auth/b0.smali
+@@ -889,7 +889,8 @@
+     const/4 v0, 0x0
+ 
+     .line 2
+-    const-string v1, "https://login.live.com/"
++    # PATCH: self-hosted auth server
++    const-string v1, "https://server.invalid/auth/"
+ 
+     .line 3
+     .line 4
+@@ -908,6 +909,9 @@
+     .line 11
+     move-result-object p0
+ 
++    # PATCH: server per account (this client is built once: requests are sent to the right server)
++    invoke-static {p0}, Lcom/harteex/todos/Server;->addTokenInterceptor(Lyu/a0$a;)V
++
+     .line 12
+     invoke-virtual {p0, p2, p3}, Lyu/a0$a;->Q(Ljavax/net/ssl/SSLSocketFactory;Ljavax/net/ssl/X509TrustManager;)Lyu/a0$a;
+ 
+diff --git a/smali_classes2/com/microsoft/todos/auth/j6.smali b/smali_classes2/com/microsoft/todos/auth/j6.smali
+index 778b422..f3bfaf5 100644
+--- a/smali_classes2/com/microsoft/todos/auth/j6.smali
++++ b/smali_classes2/com/microsoft/todos/auth/j6.smali
+@@ -844,7 +844,13 @@
+     move-result-object v0
+ 
+     .line 67
+-    const-string v3, "https://storage.live.com/users/0x%s/myprofile/expressionprofile/profilephoto:UserTileMedium/avatar?ck=1&ex=1&fofoff=1"
++    # PATCH: no avatar from storage.live.com (our server returns 404)
++    const-string v3, "https://server.invalid/avatar/%s"
++
++    # PATCH: server per account (new account: the server of this sign-in)
++    invoke-static {v3}, Lcom/harteex/todos/Server;->forSignIn(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v3
+ 
+     .line 68
+     .line 69
+diff --git a/smali_classes2/com/microsoft/todos/auth/m6.smali b/smali_classes2/com/microsoft/todos/auth/m6.smali
+index 9e3fcab..6cab351 100644
+--- a/smali_classes2/com/microsoft/todos/auth/m6.smali
++++ b/smali_classes2/com/microsoft/todos/auth/m6.smali
+@@ -3120,7 +3120,10 @@
+     move-result-object v0
+ 
+     .line 94
+-    const-string v1, "https://storage.live.com/users/0x%s/myprofile/expressionprofile/profilephoto:UserTileMedium/avatar?ck=1&ex=1&fofoff=1"
++    # PATCH: no avatar from storage.live.com (our server returns 404); server per account
++    invoke-static/range {p0 .. p1}, Lcom/harteex/todos/Server;->avatarTemplate(Ljava/lang/Object;Lcom/microsoft/todos/auth/UserInfo;)Ljava/lang/String;
++
++    move-result-object v1
+ 
+     .line 95
+     .line 96
+@@ -3271,6 +3274,9 @@
+     .line 3
+     invoke-static {p1, v0}, Lkotlin/jvm/internal/l;->g(Ljava/lang/Object;Ljava/lang/String;)V
+ 
++    # PATCH: server per account (a new account gets the server it was signed in with)
++    invoke-static {p1}, Lcom/harteex/todos/Server;->userSaved(Lcom/microsoft/todos/auth/UserInfo;)V
++
+     .line 4
+     .line 5
+     .line 6
+@@ -4753,6 +4759,9 @@
+ .method public final o(Lcom/microsoft/todos/auth/UserInfo;Landroid/content/Context;)Landroid/content/Intent;
+     .locals 3
+ 
++    # PATCH: server per account (re-login screen for this account: sign in at its own server)
++    invoke-static {p1}, Lcom/harteex/todos/Server;->relogin(Lcom/microsoft/todos/auth/UserInfo;)V
++
+     .line 1
+     const-string v0, "context"
+ 
+@@ -5551,6 +5560,9 @@
+     .line 3
+     invoke-static {p1, v0}, Lkotlin/jvm/internal/l;->g(Ljava/lang/Object;Ljava/lang/String;)V
+ 
++    # PATCH: server per account (removed account, e.g. signed out: forget its server)
++    invoke-static {p1}, Lcom/harteex/todos/Server;->userRemoved(Lcom/microsoft/todos/auth/UserInfo;)V
++
+     .line 4
+     .line 5
+     .line 6
+diff --git a/smali_classes2/com/microsoft/todos/auth/p6.smali b/smali_classes2/com/microsoft/todos/auth/p6.smali
+index 9ef3bfd..769038e 100644
+--- a/smali_classes2/com/microsoft/todos/auth/p6.smali
++++ b/smali_classes2/com/microsoft/todos/auth/p6.smali
+@@ -200,7 +200,8 @@
+ 
+     .line 13
+     .line 14
+-    const-string v0, "https://graph.microsoft.com/"
++    # PATCH: profile API on self-hosted server
++    const-string v0, "https://server.invalid/"
+ 
+     .line 15
+     .line 16
+@@ -208,11 +209,17 @@
+ 
+     .line 17
+     :cond_0
+-    const-string v0, "https://substrate.office.com/"
++    # PATCH: profile API on self-hosted server
++    const-string v0, "https://server.invalid/"
+ 
+     .line 18
+     .line 19
+     :goto_0
++    # PATCH: server per account (p1 = user id)
++    invoke-static {v0, p1}, Lcom/harteex/todos/Server;->forUserId(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
+     new-instance v1, Lretrofit2/Retrofit$Builder;
+ 
+     .line 20
+diff --git a/smali_classes2/com/microsoft/todos/auth/s.smali b/smali_classes2/com/microsoft/todos/auth/s.smali
+index cbf7e55..1a6e4fa 100644
+--- a/smali_classes2/com/microsoft/todos/auth/s.smali
++++ b/smali_classes2/com/microsoft/todos/auth/s.smali
+@@ -9,6 +9,11 @@
+ # static fields
+ .field private static final h:Ljava/lang/String; = "s"
+ 
++# PATCH: refresh throttle state (see p())
++.field private static patchFailedToken:Ljava/lang/String;
++
++.field private static patchFailedAt:J
++
+ 
+ # instance fields
+ .field private final a:Lcom/microsoft/todos/auth/m6;
+@@ -568,6 +573,46 @@
+     .line 10
+     if-eqz p3, :cond_7
+ 
++    # PATCH: don't resend a refresh token the server rejected less than 60 s ago (stops request
++    # storms when many sync calls refresh at once). Fails as "temporary" (d1$f), so this alone
++    # never forces a re-login; a new sign-in has a new token and is never throttled.
++    # Registers: v0, v2-v7 are (re)assigned before use below; v1 (log tag) is left alone.
++    sget-object v0, Lcom/microsoft/todos/auth/s;->patchFailedToken:Ljava/lang/String;
++
++    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :patch_throttle_ok
++
++    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
++
++    move-result-wide v4
++
++    sget-wide v6, Lcom/microsoft/todos/auth/s;->patchFailedAt:J
++
++    sub-long/2addr v4, v6
++
++    const-wide/32 v6, 0xea60
++
++    cmp-long v0, v4, v6
++
++    if-gez v0, :patch_throttle_ok
++
++    new-instance v0, Lcom/microsoft/todos/auth/d1$f;
++
++    new-instance v2, Ljava/lang/Throwable;
++
++    const-string v3, "Refresh token was rejected less than 60 s ago, not retrying yet"
++
++    invoke-direct {v2, v3}, Ljava/lang/Throwable;-><init>(Ljava/lang/String;)V
++
++    invoke-direct {v0, v2}, Lcom/microsoft/todos/auth/d1$f;-><init>(Ljava/lang/Throwable;)V
++
++    throw v0
++
++    :patch_throttle_ok
++
+     .line 11
+     .line 12
+     iget-object v0, p0, Lcom/microsoft/todos/auth/s;->d:Lmh/a;
+@@ -649,6 +694,9 @@
+     move-result-object p2
+ 
+     .line 50
++    # PATCH: server per account (refresh goes to the server of this account, p1)
++    invoke-static {p1}, Lcom/harteex/todos/Server;->tokenUser(Lcom/microsoft/todos/auth/UserInfo;)V
++
+     invoke-interface {p2}, Lretrofit2/Call;->execute()Lretrofit2/Response;
+ 
+     .line 51
+@@ -808,6 +856,16 @@
+ 
+     .line 127
+     :cond_2
++    # PATCH: remember the rejected refresh token (v6 = the token just sent) for the throttle above.
++    # v2/v3 are free here (v2 is reassigned before use, v3 is not read after this point).
++    sput-object v6, Lcom/microsoft/todos/auth/s;->patchFailedToken:Ljava/lang/String;
++
++    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
++
++    move-result-wide v2
++
++    sput-wide v2, Lcom/microsoft/todos/auth/s;->patchFailedAt:J
++
+     const-string p3, ""
+ 
+     .line 128
+diff --git a/smali_classes2/com/microsoft/todos/auth/t5.smali b/smali_classes2/com/microsoft/todos/auth/t5.smali
+index db037a0..1d19148 100644
+--- a/smali_classes2/com/microsoft/todos/auth/t5.smali
++++ b/smali_classes2/com/microsoft/todos/auth/t5.smali
+@@ -1231,7 +1231,7 @@
+     move-result v0
+ 
+     .line 5
+-    if-eqz v0, :cond_0
++    # PATCH: never ask other Microsoft apps for their accounts via TokenShare (always the empty-list branch)
+ 
+     .line 6
+     .line 7
+diff --git a/smali_classes2/com/microsoft/todos/auth/y5.smali b/smali_classes2/com/microsoft/todos/auth/y5.smali
+index 9c848b8..6f5763c 100644
+--- a/smali_classes2/com/microsoft/todos/auth/y5.smali
++++ b/smali_classes2/com/microsoft/todos/auth/y5.smali
+@@ -352,7 +352,8 @@
+     move-result-object v0
+ 
+     .line 38
+-    const-string v1, "https://storage.live.com/users/0x%s/myprofile/expressionprofile/profilephoto:UserTileMedium/avatar?ck=1&ex=1&fofoff=1"
++    # PATCH: no avatar from storage.live.com (SSO accounts are off; .invalid never resolves)
++    const-string v1, "https://server.invalid/avatar/%s"
+ 
+     .line 39
+     .line 40
+diff --git a/smali_classes2/com/microsoft/todos/onboarding/SignInFragment.smali b/smali_classes2/com/microsoft/todos/onboarding/SignInFragment.smali
+index 9e430a8..0b859a9 100644
+--- a/smali_classes2/com/microsoft/todos/onboarding/SignInFragment.smali
++++ b/smali_classes2/com/microsoft/todos/onboarding/SignInFragment.smali
+@@ -548,7 +548,7 @@
+ 
+     .line 42
+     .line 43
+-    invoke-virtual {v0, v1}, Landroid/view/View;->setVisibility(I)V
++    # PATCH: don't show the "Don't have a Microsoft account?" link (signup_button stays gone, see layout)
+ 
+     .line 44
+     .line 45
+@@ -2181,6 +2181,17 @@
+     .line 3
+     invoke-static {p1, v0}, Lkotlin/jvm/internal/l;->g(Ljava/lang/Object;Ljava/lang/String;)V
+ 
++    # PATCH: server per account (check the server field first; J5 is called again once the server is checked)
++    invoke-static {p0, p1, p2}, Lcom/harteex/todos/Server;->beforeSignIn(Lcom/microsoft/todos/onboarding/SignInFragment;Ljava/lang/String;I)Z
++
++    move-result v0
++
++    if-nez v0, :patch_server_ok
++
++    return-void
++
++    :patch_server_ok
++
+     .line 4
+     .line 5
+     .line 6
+diff --git a/smali_classes2/com/microsoft/todos/onboarding/f.smali b/smali_classes2/com/microsoft/todos/onboarding/f.smali
+index b7ee90f..485ee04 100644
+--- a/smali_classes2/com/microsoft/todos/onboarding/f.smali
++++ b/smali_classes2/com/microsoft/todos/onboarding/f.smali
+@@ -2742,6 +2742,9 @@
+ .method public b0(Lcom/microsoft/todos/auth/UserInfo;)V
+     .locals 3
+ 
++    # PATCH: server per account (account picked for a re-login: sign in at its own server)
++    invoke-static {p1}, Lcom/harteex/todos/Server;->relogin(Lcom/microsoft/todos/auth/UserInfo;)V
++
+     .line 1
+     iget-object v0, p0, Lcom/microsoft/todos/onboarding/f;->h:Lcom/microsoft/todos/auth/m6;
+ 
+diff --git a/smali_classes2/com/microsoft/todos/onboarding/h.smali b/smali_classes2/com/microsoft/todos/onboarding/h.smali
+index 0cdd7e0..ec818af 100644
+--- a/smali_classes2/com/microsoft/todos/onboarding/h.smali
++++ b/smali_classes2/com/microsoft/todos/onboarding/h.smali
+@@ -120,6 +120,13 @@
+         }
+     .end annotation
+ 
++    # PATCH: skip home-realm discovery (getidp), always use the MSA (WebView) path = b(4)
++    const/4 v0, 0x4
++
++    invoke-virtual {p0, v0}, Lcom/microsoft/todos/onboarding/h;->b(I)V
++
++    return-void
++
+     .line 1
+     iget-object v0, p0, Lcom/microsoft/todos/onboarding/h;->c:Lcom/microsoft/todos/auth/s1;
+ 
+diff --git a/smali_classes2/com/microsoft/todos/syncnetgsw/y4.smali b/smali_classes2/com/microsoft/todos/syncnetgsw/y4.smali
+index 70ab82d..8531d45 100644
+--- a/smali_classes2/com/microsoft/todos/syncnetgsw/y4.smali
++++ b/smali_classes2/com/microsoft/todos/syncnetgsw/y4.smali
+@@ -251,6 +251,16 @@
+ .method private final f(Lcom/microsoft/todos/auth/UserInfo;)Ljava/lang/String;
+     .locals 1
+ 
++    # PATCH: fixed sync base URL (self-hosted), no autodiscovery / flight constants
++    const-string v0, "https://server.invalid/todob2/api/v1/"
++
++    # PATCH: server per account
++    invoke-static {v0, p1}, Lcom/harteex/todos/Server;->forUser(Ljava/lang/String;Lcom/microsoft/todos/auth/UserInfo;)Ljava/lang/String;
++
++    move-result-object v0
++
++    return-object v0
++
+     .line 1
+     iget-object v0, p0, Lcom/microsoft/todos/syncnetgsw/y4;->c:Lch/a;
+ 
+diff --git a/smali_classes2/eg/v0.smali b/smali_classes2/eg/v0.smali
+index a7ce536..3702978 100644
+--- a/smali_classes2/eg/v0.smali
++++ b/smali_classes2/eg/v0.smali
+@@ -679,6 +679,9 @@
+     .line 1
+     invoke-super {p0}, Lcom/microsoft/intune/mam/client/app/MAMApplication;->onMAMCreate()V
+ 
++    # PATCH: server per account (com.harteex.todos.Server needs the app context)
++    invoke-static {p0}, Lcom/harteex/todos/Server;->init(Landroid/content/Context;)V
++
+     .line 2
+     .line 3
+     .line 4
+diff --git a/smali_classes2/jg/e.smali b/smali_classes2/jg/e.smali
+index 0984276..7e390d3 100644
+--- a/smali_classes2/jg/e.smali
++++ b/smali_classes2/jg/e.smali
+@@ -343,6 +343,9 @@
+ .method public b(Lig/g1;Lig/y;)V
+     .locals 9
+ 
++    # PATCH: no telemetry to Microsoft (Aria)
++    return-void
++
+     .line 1
+     invoke-virtual {p1}, Lig/g1;->w()Ljava/lang/String;
+ 
+@@ -625,6 +628,9 @@
+ .method public c()V
+     .locals 0
+ 
++    # PATCH: keep Aria transmission paused
++    return-void
++
+     .line 1
+     invoke-static {}, Lcom/microsoft/applications/telemetry/LogManager;->resumeTransmission()V
+ 
+diff --git a/smali_classes2/nj/j0.smali b/smali_classes2/nj/j0.smali
+index 232ca6f..b2fb5cb 100644
+--- a/smali_classes2/nj/j0.smali
++++ b/smali_classes2/nj/j0.smali
+@@ -4,9 +4,10 @@
+ 
+ 
+ # instance fields
+-.field private final a:Lii/k1;
++# PATCH: a, b public (were private) for clear completed, see patches-src
++.field public final a:Lii/k1;
+ 
+-.field private final b:Lio/reactivex/u;
++.field public final b:Lio/reactivex/u;
+ 
+ .field private final c:Lfh/a;
+ 
+diff --git a/smali_classes2/xj/o.smali b/smali_classes2/xj/o.smali
+index f66556c..8719ec8 100644
+--- a/smali_classes2/xj/o.smali
++++ b/smali_classes2/xj/o.smali
+@@ -1775,7 +1775,8 @@
+     const/4 v4, 0x0
+ 
+     .line 16
+-    const-string v5, "com.microsoft.todos"
++    # PATCH: own package name (our fileprovider URIs are com.harteex.todos.fileprovider)
++    const-string v5, "com.harteex.todos"
+ 
+     .line 17
+     .line 18
+diff --git a/smali_classes2/yj/d.smali b/smali_classes2/yj/d.smali
+index 2ea5547..a289e47 100644
+--- a/smali_classes2/yj/d.smali
++++ b/smali_classes2/yj/d.smali
+@@ -21,6 +21,9 @@
+ .method public g(Landroid/app/Application;)V
+     .locals 2
+ 
++    # PATCH: no AppCenter crash reports to Microsoft
++    return-void
++
+     .line 1
+     const-class v0, Lcom/microsoft/appcenter/crashes/Crashes;
+ 
+diff --git a/smali_classes3/com/microsoft/todos/ui/TodoMainActivity.smali b/smali_classes3/com/microsoft/todos/ui/TodoMainActivity.smali
+index 8b3c2ab..7db2306 100644
+--- a/smali_classes3/com/microsoft/todos/ui/TodoMainActivity.smali
++++ b/smali_classes3/com/microsoft/todos/ui/TodoMainActivity.smali
+@@ -11959,6 +11959,20 @@
+ .method public onOptionsItemSelected(Landroid/view/MenuItem;)Z
+     .locals 6
+ 
++    # PATCH: clear completed (list menu item, see patches-src); v0/v1 are free here
++    iget-object v0, p0, Lcom/microsoft/todos/ui/TodoMainActivity;->V:Lcom/microsoft/todos/tasksview/TasksViewFragment;
++
++    iget-object v1, p0, Lcom/microsoft/todos/ui/TodoMainActivity;->g0:Lui/a;
++
++    invoke-static {p0, p1, v0, v1}, Lcom/harteex/todos/ClearCompleted;->onMenuItem(Landroid/app/Activity;Landroid/view/MenuItem;Lcom/microsoft/todos/tasksview/TasksViewFragment;Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :patch_clear_completed_not_ours
++
++    return v0
++
++    :patch_clear_completed_not_ours
+     .line 1
+     const-string v0, "item"
+ 
+diff --git a/smali_classes3/com/microsoft/todos/ui/ToolbarMain.smali b/smali_classes3/com/microsoft/todos/ui/ToolbarMain.smali
+index 12a0000..dd7d59b 100644
+--- a/smali_classes3/com/microsoft/todos/ui/ToolbarMain.smali
++++ b/smali_classes3/com/microsoft/todos/ui/ToolbarMain.smali
+@@ -2147,6 +2147,9 @@
+     .line 14
+     invoke-virtual {p2, v0, p1}, Landroid/view/MenuInflater;->inflate(ILandroid/view/Menu;)V
+ 
++    # PATCH: clear completed (remember the menu item, see patches-src)
++    invoke-static {p1, p0}, Lcom/harteex/todos/ClearCompleted;->onMenuCreated(Landroid/view/Menu;Landroid/view/View;)V
++
+     .line 15
+     .line 16
+     .line 17
+@@ -2916,6 +2919,9 @@
+ .method public final D(Lui/a;ZLandroid/app/Activity;)Z
+     .locals 5
+ 
++    # PATCH: clear completed (menu item only for real lists, see patches-src)
++    invoke-static {p1}, Lcom/harteex/todos/ClearCompleted;->onFolder(Ljava/lang/Object;)V
++
+     .line 1
+     const-string v0, "activity"
+ 
+diff --git a/smali_classes3/com/microsoft/todos/ui/actionmode/TasksActionMode.smali b/smali_classes3/com/microsoft/todos/ui/actionmode/TasksActionMode.smali
+index bc834d2..899e342 100644
+--- a/smali_classes3/com/microsoft/todos/ui/actionmode/TasksActionMode.smali
++++ b/smali_classes3/com/microsoft/todos/ui/actionmode/TasksActionMode.smali
+@@ -41,7 +41,8 @@
+ 
+ .field private final w:Lcom/microsoft/todos/auth/m6;
+ 
+-.field private final x:Lvo/p0;
++# PATCH: public (was private) for clear completed, see patches-src
++.field public final x:Lvo/p0;
+ 
+ .field private final y:Lxp/n0;
+ 
+diff --git a/smali_classes3/com/microsoft/tokenshare/RemoteTokenShareConfiguration.smali b/smali_classes3/com/microsoft/tokenshare/RemoteTokenShareConfiguration.smali
+index 4b09f3e..1935136 100644
+--- a/smali_classes3/com/microsoft/tokenshare/RemoteTokenShareConfiguration.smali
++++ b/smali_classes3/com/microsoft/tokenshare/RemoteTokenShareConfiguration.smali
+@@ -400,6 +400,10 @@
+ .method private declared-synchronized l(Landroid/content/Context;)V
+     .locals 6
+ 
++    # PATCH: never download the tokenshare config from oneclient.sfx.ms (the bundled
++    # assets/ts_configuration.jwt is used instead). Returns before monitor-enter, so no lock is held.
++    return-void
++
+     .line 1
+     monitor-enter p0
+ 
+diff --git a/smali_classes3/vo/p0.smali b/smali_classes3/vo/p0.smali
+index 981d217..4cbfbba 100644
+--- a/smali_classes3/vo/p0.smali
++++ b/smali_classes3/vo/p0.smali
+@@ -6,7 +6,8 @@
+ # instance fields
+ .field private final a:Lcom/microsoft/todos/ui/actionmode/TasksActionMode$a;
+ 
+-.field private final b:Lnj/j0;
++# PATCH: public (was private) for clear completed, see patches-src
++.field public final b:Lnj/j0;
+ 
+ .field private final c:Lij/g;
+ 
+diff --git a/smali_classes3/xp/n.smali b/smali_classes3/xp/n.smali
+index 31f22cd..ac46b19 100644
+--- a/smali_classes3/xp/n.smali
++++ b/smali_classes3/xp/n.smali
+@@ -855,7 +855,8 @@
+ 
+     .line 41
+     .line 42
+-    const-string v5, "com.microsoft.todos"
++    # PATCH: own package name (leave ourselves out of the share chooser)
++    const-string v5, "com.harteex.todos"
+ 
+     .line 43
+     .line 44
+diff --git a/smali_classes3/xp/n0.smali b/smali_classes3/xp/n0.smali
+index 24a2555..e80cc12 100644
+--- a/smali_classes3/xp/n0.smali
++++ b/smali_classes3/xp/n0.smali
+@@ -2835,6 +2835,12 @@
+ .method public final N0()Z
+     .locals 3
+ 
++    # PATCH: task autosuggest on (ecs_task_autosuggest_enabled; only on in MS internal builds): while typing a
++    # new task, matching tasks from the list are suggested; picking one un-completes it instead of a duplicate
++    const/4 v0, 0x1
++
++    return v0
++
+     .line 1
+     iget-object v0, p0, Lxp/n0;->c:Lvj/a;
+ 
+@@ -4844,6 +4850,11 @@
+ .method public final w0()Z
+     .locals 3
+ 
++    # PATCH: OneAuth off -> legacy WebView MSA flow (our server), no OneAuth migration job
++    const/4 v0, 0x0
++
++    return v0
++
+     .line 1
+     iget-object v0, p0, Lxp/n0;->A:Lhu/c;
+ 
