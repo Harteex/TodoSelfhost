@@ -114,6 +114,18 @@ public sealed class AuthFlowTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Lockout_holds_against_parallel_guesses()
+    {
+        // A burst of parallel guesses must not get more password checks than MaxFailedLogins (5):
+        // the others have to be refused as locked out.
+        var responses = await Task.WhenAll(Enumerable.Range(0, 30)
+            .Select(i => SubmitLogin(_server.Client(), TestServer.Username, $"wrong password {i}")));
+        var bodies = await Task.WhenAll(responses.Select(r => r.Content.ReadAsStringAsync()));
+        int checkedGuesses = bodies.Count(b => b.Contains("Wrong username or password"));
+        Assert.True(checkedGuesses <= 5, $"{checkedGuesses} of 30 parallel guesses were checked against the password");
+    }
+
+    [Fact]
     public async Task Code_is_single_use()
     {
         var code = await LoginAndGetCode(_c);

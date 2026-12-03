@@ -82,8 +82,28 @@ public sealed class UserService(TodoDbContext db, IOptions<ServerOptions> option
         await db.SaveChangesAsync();
     }
 
+    // One password check at a time, across all users. Without it, parallel guesses all read
+    // "not locked" before any of them counted its failure, so a burst got past the lockout.
+    // Global rather than per user so unknown usernames queue the same way (no timing difference).
+    // Only holds within one process: don't run the server as a web garden.
+    private static readonly SemaphoreSlim LoginLock = new(1, 1);
+
     public async Task<LoginResult> VerifyLoginAsync(string username, string password)
     {
+        await LoginLock.WaitAsync();
+        try
+        {
+            return await VerifyLoginLockedAsync(username, password);
+        }
+        finally
+        {
+            LoginLock.Release();
+        }
+    }
+
+    private async Task<LoginResult> VerifyLoginLockedAsync(string username, string password)
+    {
+        // Read inside the lock, so the lockout state includes every earlier attempt.
         var user = await FindAsync(username);
         if (user is null)
         {

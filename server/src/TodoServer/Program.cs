@@ -124,6 +124,7 @@ app.MapGet("/.well-known/todo-server", () => Results.Json(new { Server = "todo-s
 app.MapAuthEndpoints();
 app.MapProfileEndpoints();
 app.MapSyncEndpoints();
+app.MapSharingPage();
 
 await app.RunAsync();
 return 0;

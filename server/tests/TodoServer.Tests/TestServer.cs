@@ -43,11 +43,12 @@ public sealed class TestServer(IReadOnlyDictionary<string, string>? settings = n
         });
     }
 
-    public async Task<Data.User> CreateUserAsync(string username = Username, string password = Password)
+    public async Task<Data.User> CreateUserAsync(string username = Username, string password = Password,
+        string givenName = "Alice", string lastName = "Andersson")
     {
         using var scope = Services.CreateScope();
         return await scope.ServiceProvider.GetRequiredService<UserService>()
-            .CreateAsync(username, password, "Alice", "Andersson");
+            .CreateAsync(username, password, givenName, lastName);
     }
 
     public HttpClient Client(string baseAddress = "http://localhost") => CreateClient(new WebApplicationFactoryClientOptions

@@ -57,6 +57,61 @@ namespace TodoServer.Data.Migrations
                     b.ToTable("ServerInfo");
                 });
 
+            modelBuilder.Entity("TodoServer.Data.SharedFolder", b =>
+                {
+                    b.Property<int>("Pk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsOpen")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("OwnerUserPk")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Pk");
+
+                    b.HasIndex("OwnerUserPk");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.ToTable("SharedFolders");
+                });
+
+            modelBuilder.Entity("TodoServer.Data.SharedFolderMember", b =>
+                {
+                    b.Property<int>("SharedFolderPk")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserPk")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FolderId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsOwner")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("JoinedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("SharedFolderPk", "UserPk");
+
+                    b.HasIndex("UserPk", "FolderId")
+                        .IsUnique();
+
+                    b.ToTable("SharedFolderMembers");
+                });
+
             modelBuilder.Entity("TodoServer.Data.SyncItem", b =>
                 {
                     b.Property<int>("Pk")
@@ -80,10 +135,15 @@ namespace TodoServer.Data.Migrations
                     b.Property<long>("Seq")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ShareKey")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("UserPk")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Pk");
+
+                    b.HasIndex("ShareKey");
 
                     b.HasIndex("UserPk", "Kind", "ItemId")
                         .IsUnique();
@@ -237,6 +297,30 @@ namespace TodoServer.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TodoServer.Data.SharedFolder", b =>
+                {
+                    b.HasOne("TodoServer.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerUserPk")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TodoServer.Data.SharedFolderMember", b =>
+                {
+                    b.HasOne("TodoServer.Data.SharedFolder", null)
+                        .WithMany()
+                        .HasForeignKey("SharedFolderPk")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TodoServer.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserPk")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TodoServer.Data.SyncItem", b =>

@@ -11,12 +11,14 @@ What the patched app does:
 - asks for your server's address at sign-in (stored per account, several accounts on different servers
   work), and signs in with username and password against that server;
 - syncs lists, tasks, steps, notes, settings and list groups with it, with realtime updates between devices;
+- shares lists between users on the same server by invitation link (the app's own sharing screens; the
+  link opens a page on your server with an "Open in To Do" button);
 - sends nothing to Microsoft: no telemetry, crash reporting, remote config or Microsoft sign-in;
 - installs as `com.harteex.todos`, next to the official app;
 - small extras: "Clear completed tasks" in a list's menu, task autosuggest turned on.
 
-Not supported (yet): sharing lists with other users, file attachments, linked entities, importing data
-from a Microsoft account.
+Not supported (yet): file attachments, linked entities, importing data from a Microsoft account, sharing
+with users on another server.
 
 This is a hobby project. The server hasn't had a security review yet: keep it behind HTTPS, use strong
 passwords, and keep backups.

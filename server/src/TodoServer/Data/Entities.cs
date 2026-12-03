@@ -47,6 +47,38 @@ public sealed class SyncItem
     public long Seq { get; set; }
 
     public required string Json { get; set; }
+
+    /// <summary>Tasks in a shared list: the same value on every member's copy of the task (each copy has its
+    /// own Id, as at Microsoft). Null for tasks in unshared lists.</summary>
+    public string? ShareKey { get; set; }
+}
+
+/// <summary>A shared list: the owner's list plus the invitation link. Each member has their own copy of the
+/// list (<see cref="SharedFolderMember.FolderId"/>) and of its tasks (same <see cref="SyncItem.ShareKey"/>).</summary>
+public sealed class SharedFolder
+{
+    public int Pk { get; set; }
+    public int OwnerUserPk { get; set; }
+
+    /// <summary>Current invitation token (in the link). A new one each time access is opened again.</summary>
+    public required string Token { get; set; }
+
+    /// <summary>False = "limit access to current members" (SharingStatus Closed): the link doesn't work.</summary>
+    public bool IsOpen { get; set; }
+
+    public DateTime CreatedUtc { get; set; }
+}
+
+public sealed class SharedFolderMember
+{
+    public int SharedFolderPk { get; set; }
+    public int UserPk { get; set; }
+
+    /// <summary>The member's own copy of the list (the owner's list for the owner).</summary>
+    public required string FolderId { get; set; }
+
+    public bool IsOwner { get; set; }
+    public DateTime JoinedUtc { get; set; }
 }
 
 /// <summary>A deletion (or a task moving out of a list), reported in deltas as {"Id":..,"Reason":"deleted"}.</summary>

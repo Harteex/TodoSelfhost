@@ -87,6 +87,37 @@ public static class SyncEndpoints
             return Results.NoContent();
         });
 
+        // ---- assignments (shared lists): kept in the task's "Assignments"
+        api.MapPost("/tasks/{taskId}/assignments", async (HttpContext http, SyncStore store, string taskId) =>
+            Json(await store.CreateAssignmentAsync(Ctx(http), taskId, await BodyAsync(http)), StatusCodes.Status201Created));
+        api.MapDelete("/tasks/{taskId}/assignments/{id}", async (HttpContext http, SyncStore store, string taskId, string id) =>
+        {
+            await store.DeleteAssignmentAsync(Ctx(http), taskId, id);
+            return Results.NoContent();
+        });
+
+        // ---- sharing (SyncStore.Sharing.cs). Leaving a list and deleting a shared list: DELETE taskfolders/{id}.
+        api.MapPost("/invitations", async (HttpContext http, SyncStore store) =>
+            Json(await store.CreateInvitationAsync(Ctx(http), await BodyAsync(http))));
+        api.MapPost("/invitations/accept", async (HttpContext http, SyncStore store) =>
+            Json(await store.AcceptInvitationAsync(Ctx(http), await BodyAsync(http)), StatusCodes.Status201Created));
+        api.MapGet("/invitations/{token}", async (HttpContext http, SyncStore store, string token) =>
+            Json(await store.InvitationInfoAsync(Ctx(http), token)));
+        api.MapDelete("/invitations/{token}", async (HttpContext http, SyncStore store, string token) =>
+        {
+            await store.StopSharingAsync(Ctx(http), token);
+            return Results.NoContent();
+        });
+        api.MapGet("/taskfolders/{id}/SharingInfo", async (HttpContext http, SyncStore store, string id) =>
+            Json(new JsonObject { ["MemberList"] = await store.MembersAsync(Ctx(http), id), ["IsCrossTenant"] = false }));
+        api.MapGet("/taskfolders/{id}/members", async (HttpContext http, SyncStore store, string id) =>
+            Json(new JsonObject { ["Value"] = await store.MembersAsync(Ctx(http), id) }));
+        api.MapDelete("/taskfolders/{id}/members/{userId}", async (HttpContext http, SyncStore store, string id, string userId) =>
+        {
+            await store.RemoveMemberAsync(Ctx(http), id, userId);
+            return Results.NoContent();
+        });
+
         // ---- list groups
         api.MapGet("/foldergroups", async (HttpContext http, SyncStore store) =>
         {
@@ -116,7 +147,7 @@ public static class SyncEndpoints
                 Capability("FolderGroups", true),
                 Capability("PushNotifications", true),
                 Capability("WunderlistImport", false),
-                Capability("IsSharingDisabled", true)),
+                Capability("IsSharingDisabled", false)),
         }));
 
         // ---- push: the app registers its FCM token. We can't push through Microsoft's Firebase project;
@@ -132,7 +163,7 @@ public static class SyncEndpoints
 
         api.MapGet("/realtime", RealtimeAsync);
 
-        // Anything else (attachments, sharing, linked entities, ...): log it so missing endpoints show up.
+        // Anything else (attachments, linked entities, ...): log it so missing endpoints show up.
         api.MapFallback((HttpContext http, ILoggerFactory lf) =>
         {
             lf.CreateLogger("TodoServer.Sync").LogWarning("Unhandled sync call {Method} {Path}{Query}",
@@ -197,16 +228,19 @@ public static class SyncEndpoints
     private static SyncContext Ctx(HttpContext http) => new(
         http.User.UserPk(),
         http.User.FindFirstValue(BearerAuthenticationHandler.UserIdClaim)!,
-        http.Request.Headers["X-Todo-Request-Id"].FirstOrDefault());
+        http.Request.Headers["X-Todo-Request-Id"].FirstOrDefault(),
+        Origin(http));
 
-    private static string Base(HttpContext http)
+    /// <summary>https://host[/path] of this server: Todo:PublicBaseUrl, else from the request.</summary>
+    public static string Origin(HttpContext http)
     {
         var configured = http.RequestServices.GetRequiredService<IOptions<ServerOptions>>().Value.PublicBaseUrl;
-        var origin = string.IsNullOrEmpty(configured)
+        return string.IsNullOrEmpty(configured)
             ? $"{http.Request.Scheme}://{http.Request.Host}{http.Request.PathBase}"
             : configured.TrimEnd('/');
-        return $"{origin}{BasePath}/";
     }
+
+    private static string Base(HttpContext http) => $"{Origin(http)}{BasePath}/";
 
     private static async Task<JsonObject?> BodyAsync(HttpContext http)
     {

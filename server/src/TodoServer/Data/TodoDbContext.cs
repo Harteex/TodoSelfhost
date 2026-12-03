@@ -11,6 +11,8 @@ public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbC
     public DbSet<Tombstone> Tombstones => Set<Tombstone>();
     public DbSet<UserSetting> Settings => Set<UserSetting>();
     public DbSet<ServerInfo> ServerInfo => Set<ServerInfo>();
+    public DbSet<SharedFolder> SharedFolders => Set<SharedFolder>();
+    public DbSet<SharedFolderMember> SharedFolderMembers => Set<SharedFolderMember>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -38,7 +40,23 @@ public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbC
             e.HasKey(i => i.Pk);
             e.HasIndex(i => new { i.UserPk, i.Kind, i.ItemId }).IsUnique();
             e.HasIndex(i => new { i.UserPk, i.Kind, i.FolderId, i.Seq });
+            e.HasIndex(i => i.ShareKey);
             e.HasOne<User>().WithMany().HasForeignKey(i => i.UserPk).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<SharedFolder>(e =>
+        {
+            e.HasKey(s => s.Pk);
+            e.HasIndex(s => s.Token).IsUnique();
+            e.HasOne<User>().WithMany().HasForeignKey(s => s.OwnerUserPk).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<SharedFolderMember>(e =>
+        {
+            e.HasKey(m => new { m.SharedFolderPk, m.UserPk });
+            e.HasIndex(m => new { m.UserPk, m.FolderId }).IsUnique();
+            e.HasOne<SharedFolder>().WithMany().HasForeignKey(m => m.SharedFolderPk).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(m => m.UserPk).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<Tombstone>(e =>

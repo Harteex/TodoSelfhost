@@ -46,6 +46,24 @@ public sealed class LoggingTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Sharing_invitation_tokens_are_not_logged()
+    {
+        var phone = await Device.SignInAsync(_server, "aaaaaaaaaaaaaaaa");
+        var list = await phone.PostAsync("taskfolders", new { Name = "Shared" });
+        var shared = await phone.OkAsync(HttpMethod.Post, "invitations", new { TaskFolderId = list["Id"]!.GetValue<string>() });
+        var token = shared["SharingLink"]!.GetValue<string>().Split("InvitationToken=")[1];
+        await phone.SendAsync(HttpMethod.Get, $"invitations/{token}");
+        await phone.SendAsync(HttpMethod.Post, "invitations/accept", new { InvitationToken = token });
+        await _server.Client("https://todo.test").GetAsync($"/sharing?InvitationToken={token}", TestContext.Current.CancellationToken);
+
+        var log = Log();
+        Assert.Contains("GET /todob2/api/v1/invitations/<token> -> 200", log);
+        Assert.Contains("POST /todob2/api/v1/invitations/accept -> 201", log);
+        Assert.Contains("GET /sharing -> 200", log);
+        Assert.DoesNotContain(token, log);
+    }
+
+    [Fact]
     public async Task Auth_redirect_query_is_not_logged()
     {
         var c = _server.Client("https://todo.test");

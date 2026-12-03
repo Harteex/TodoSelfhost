@@ -28,6 +28,13 @@ public sealed class RecurrenceTests
     [InlineData("""{"Interval":2,"RecurrenceType":"Custom","IntervalType":"Weeks","WeekDays":["Friday"],"FirstDayOfWeek":"Monday"}""", "2026-12-04", "2026-12-18")]
     [InlineData("""{"Interval":6,"RecurrenceType":"Custom","IntervalType":"Months"}""", "2026-12-01", "2027-06-01")]
     [InlineData("""{"Interval":0,"RecurrenceType":"Yearly"}""", "2026-12-01", "2027-12-01")]
+    // captured 2026-12-03 (Thursday): the app's exact objects and Microsoft's next due dates
+    [InlineData("""{"FirstDayOfWeek":"Sunday","Interval":1,"IntervalType":null,"RecurrenceType":"Daily","WeekDays":[]}""", "2026-12-03", "2026-12-04")]
+    [InlineData("""{"FirstDayOfWeek":"Sunday","Interval":1,"IntervalType":null,"RecurrenceType":"WeekDays","WeekDays":[]}""", "2026-12-03", "2026-12-04")]
+    [InlineData("""{"FirstDayOfWeek":"Sunday","Interval":1,"IntervalType":null,"RecurrenceType":"Weekly","WeekDays":["Thursday"]}""", "2026-12-03", "2026-12-10")]
+    [InlineData("""{"FirstDayOfWeek":"Sunday","Interval":1,"IntervalType":null,"RecurrenceType":"Monthly","WeekDays":[]}""", "2026-12-03", "2027-01-03")]
+    [InlineData("""{"FirstDayOfWeek":"Sunday","Interval":1,"IntervalType":null,"RecurrenceType":"Yearly","WeekDays":[]}""", "2026-12-03", "2027-12-03")]
+    [InlineData("""{"FirstDayOfWeek":"Sunday","Interval":2,"IntervalType":"Weeks","RecurrenceType":"Custom","WeekDays":["Monday","Thursday"]}""", "2026-12-03", "2026-12-14")]
     public void Next_due_date(string recurrence, string due, string expected) =>
         Assert.Equal(expected, Next(recurrence, due));
 }

@@ -1,5 +1,5 @@
 diff --git a/AndroidManifest.xml b/AndroidManifest.xml
-index 31dde22..769a286 100644
+index 31dde22..9cc33f8 100644
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
 @@ -1,5 +1,7 @@
@@ -22,7 +22,23 @@ index 31dde22..769a286 100644
      <uses-permission android:name="android.permission.NFC"/>
      <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
      <uses-feature android:name="android.hardware.nfc" android:required="false"/>
-@@ -257,7 +259,7 @@
+@@ -135,6 +137,15 @@
+                 <data android:host="list" android:scheme="ms-to-do"/>
+                 <data android:host="wunderlist-import-code" android:scheme="ms-to-do"/>
+             </intent-filter>
++            <!-- PATCH: sharing links of a self-hosted server open its /sharing page, whose button goes to
++                 todo-selfhost://sharing?InvitationToken=... DeepLinkActivity only checks the host "sharing" and
++                 em/d reads the InvitationToken query parameter, so the app's own join flow takes it from here. -->
++            <intent-filter>
++                <action android:name="android.intent.action.VIEW"/>
++                <category android:name="android.intent.category.DEFAULT"/>
++                <category android:name="android.intent.category.BROWSABLE"/>
++                <data android:host="sharing" android:scheme="todo-selfhost"/>
++            </intent-filter>
+             <intent-filter android:autoVerify="true">
+                 <action android:name="android.intent.action.VIEW"/>
+                 <category android:name="android.intent.category.DEFAULT"/>
+@@ -257,7 +268,7 @@
              </intent-filter>
              <meta-data android:name="android.service.quicksettings.META_DATA_ACTIVE_TILE" android:value="true"/>
          </service>
@@ -31,7 +47,7 @@ index 31dde22..769a286 100644
              <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/provider_paths"/>
          </provider>
          <receiver android:exported="true" android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver" android:permission="com.google.android.c2dm.permission.SEND">
-@@ -311,7 +313,8 @@
+@@ -311,7 +322,8 @@
          <activity android:exported="false" android:multiprocess="true" android:name="com.microsoft.intune.mam.client.app.offline.OfflineInstallCompanyPortalDialogActivity" android:theme="@style/MAMDialogTheme"/>
          <activity android:exported="false" android:name="com.microsoft.intune.mam.client.app.offline.OfflineNotifyWipeActivity"/>
          <activity android:exported="false" android:label="ComplianceBlock" android:name="com.microsoft.intune.mam.client.app.startup.MAMComplianceBlockActivity"/>
@@ -41,7 +57,7 @@ index 31dde22..769a286 100644
              <intent-filter>
                  <action android:name="com.microsoft.tokenshare.TokenSharingService"/>
              </intent-filter>
-@@ -364,7 +367,7 @@
+@@ -364,7 +376,7 @@
                  <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS"/>
              </intent-filter>
          </receiver>
@@ -95,9 +111,18 @@ index ce0f4f0..dae7e0d 100644
      <item android:icon="@drawable/ic_duplicate_24" android:id="@id/action_duplicate" android:title="@string/actionbar_duplicate_list" app:showAsAction="never" />
      <item android:icon="@drawable/ic_print_24" android:id="@id/action_print" android:title="@string/button_print_list" app:showAsAction="never" />
 diff --git a/res/values-af/strings.xml b/res/values-af/strings.xml
-index 543d2b8..3464998 100644
+index 543d2b8..d74dded 100644
 --- a/res/values-af/strings.xml
 +++ b/res/values-af/strings.xml
+@@ -558,7 +558,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Koppel aan die internet om lystoegang te beperk.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Koppel aan die internet om lyslede te verwyder.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Koppel aan die internet om op te hou deel.</string>
+-    <string name="label_info_sharing_modify_content">Enigiemand met hierdie skakel en ’n Microsoft-rekening kan aansluit en hierdie lys redigeer.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Enigiemand in jou organisasie met hierdie skakel kan aansluit en hierdie lys redigeer.</string>
+     <string name="label_info_supported_sharing_scenarios">Kom meer te wete oor lysdeling.</string>
+     <string name="label_invite_notification_title">Lys-uitnodiging</string>
 @@ -570,7 +570,7 @@
      <string name="label_loading">Laai tans...</string>
      <string name="label_loading_shared_list">Kry tans lys gereed...</string>
@@ -112,14 +137,23 @@ index 543d2b8..3464998 100644
      <string name="share_link_subject_line">Sluit asseblief aan by gedeelde lys \"%1$s\" deur \"%2$s\" in %3$s</string>
      <string name="sign_out_warning">Wanneer jy uitteken, sal ons jou rekening op hierdie toestel vergeet totdat jy weer aanmeld.</string>
 -    <string name="signin_label_microsoft">Meld aan met ’n werk-, skool- of Microsoft-rekening.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Taak is vir %s dae oorgeslaan</string>
      <string name="smart_list_all">Alles</string>
      <string name="smart_list_assigned_to_me">Toegeken aan my</string>
 diff --git a/res/values-am/strings.xml b/res/values-am/strings.xml
-index f12452a..df994ce 100644
+index f12452a..4b22532 100644
 --- a/res/values-am/strings.xml
 +++ b/res/values-am/strings.xml
+@@ -553,7 +553,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">የዝርዝር መዳረሻን ለመገደብ ከበይነመረብ ጋር ያገናኙ።</string>
+     <string name="label_info_sharing_connection_required_remove_member">የዝርዝር አባላትን ለማስወገድ ከበይነመረብ ጋር ያገናኙ።</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">ማጋራትን ለማቆም ከበይነመረብ ጋር ያገናኙ።</string>
+-    <string name="label_info_sharing_modify_content">ይህን አገናኝ እና የ Microsoft መለያ ያለው ማንኛውም ሰው ይህንን ዝርዝር መቀላቀል እና ማርትዕ ይችላል።</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">ይህን አገናኝ ያለው በድርጅትዎ ውስጥ ያለ ማንኛውም ሰው ይህንን ዝርዝር መቀላቀል እና ማርትዕ ይችላል።</string>
+     <string name="label_info_supported_sharing_scenarios">ስለ ዝርዝር ማጋራት የበለጠ ይወቁ።</string>
+     <string name="label_invite_notification_title">ግብዣዎችን ዘርዝር</string>
 @@ -565,7 +565,7 @@
      <string name="label_loading">በመጫን ላይ...</string>
      <string name="label_loading_shared_list">ዝርዝሩን ዝግጁ በማድረግ ላይ…</string>
@@ -134,14 +168,23 @@ index f12452a..df994ce 100644
      <string name="share_link_subject_line">እባክዎ በ %3$s ውስጥ በ \"%2$s\" የተጋራ ዝርዝርን \"%1$s\" ይቀላቀሉ</string>
      <string name="sign_out_warning">ከመለያዎ በሚወጡ ጊዜ ተመልሰው በመለያ እስከሚገቡ ድረስ በዚህ መሳሪያ ላይ መለያዎን እንረሳለን።</string>
 -    <string name="signin_label_microsoft">በስራ፣ በትምህርት ቤት፣ ወይም በMicrosoft መለያ ይግቡ።</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">ተግባር ለ %s ቀናት ተዘልሏል</string>
      <string name="smart_list_all">ሁሉም</string>
      <string name="smart_list_assigned_to_me">ለኔ የተመደበ</string>
 diff --git a/res/values-ar/strings.xml b/res/values-ar/strings.xml
-index 6e59a7d..7a5bdad 100644
+index 6e59a7d..988e7b1 100644
 --- a/res/values-ar/strings.xml
 +++ b/res/values-ar/strings.xml
+@@ -566,7 +566,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">اتصل بالإنترنت لتقييد الوصول إلى القائمة.</string>
+     <string name="label_info_sharing_connection_required_remove_member">اتصل بإنترنت لإزالة أعضاء القائمة.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">اتصل بالإنترنت لإيقاف المشاركة.</string>
+-    <string name="label_info_sharing_modify_content">يمكن لأي شخص لديه هذا الارتباط وحساب Microsoft الانضمام إلى هذه القائمة وتحريرها.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">يمكن لأي شخص في مؤسستك بهذا الارتباط الانضمام إلى هذه القائمة وتحريرها.</string>
+     <string name="label_info_supported_sharing_scenarios">تعرّف على المزيد حول مشاركة القائمة.</string>
+     <string name="label_invite_notification_title">دعوة إلى القائمة</string>
 @@ -578,7 +578,7 @@
      <string name="label_loading">جارٍ التحميل...</string>
      <string name="label_loading_shared_list">تجهيز القائمة...</string>
@@ -156,14 +199,23 @@ index 6e59a7d..7a5bdad 100644
      <string name="share_link_subject_line">الرجاء الانضمام إلى القائمة المشتركة %1$s التي أنشأها %2$s في %3$s</string>
      <string name="sign_out_warning">عندما تسجّل الخروج سوف ننسى حسابك على هذا الجهاز حتى تسجّل الدخول مرة أخرى.</string>
 -    <string name="signin_label_microsoft">سجّل الدخول باستخدام حساب العمل أو المؤسسة التعليمية أو حساب Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">تم تخطي المهمة لمدة %s من الأيام</string>
      <string name="smart_list_all">الكل</string>
      <string name="smart_list_assigned_to_me">المعين إليّ</string>
 diff --git a/res/values-az/strings.xml b/res/values-az/strings.xml
-index 9828b7c..20145b7 100644
+index 9828b7c..8cbe01a 100644
 --- a/res/values-az/strings.xml
 +++ b/res/values-az/strings.xml
+@@ -556,7 +556,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Siyahıya müraciəti məhdudlaşdırmaq üçün internetə qoşulun.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Siyahı üzvlərini silmək üçün internetə qoşulun.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Paylaşmanı dayandırmaq üçün internetə qoşulun.</string>
+-    <string name="label_info_sharing_modify_content">Bu keçidi və Microsoft hesabı olan istənilən şəxs bu siyahıya qoşula və onu redaktə edə bilər.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Təşkilatınızda bu keçidi olan istənilən şəxs bu siyahıya qoşula və onu redaktə edə bilər.</string>
+     <string name="label_info_supported_sharing_scenarios">Siyahını paylaşmaq haqqında ətraflı öyrənin.</string>
+     <string name="label_invite_notification_title">Siyahı dəvəti</string>
 @@ -568,7 +568,7 @@
      <string name="label_loading">Yüklənir...</string>
      <string name="label_loading_shared_list">Siyahı hazırlanır...</string>
@@ -178,14 +230,23 @@ index 9828b7c..20145b7 100644
      <string name="share_link_subject_line">%1$s ünvanında \"%2$s\" tərəfindən \"%3$s\" paylaşılmış siyahıya qoşulun</string>
      <string name="sign_out_warning">Siz çıxanda, yenidən daxil olmayana kimi bu cihazda hesabınızı unudacağıq.</string>
 -    <string name="signin_label_microsoft">İş, məktəb və ya Microsoft hesabı ilə daxil olun.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Tapşırıq %s günlük ötürüldü</string>
      <string name="smart_list_all">Hamısı</string>
      <string name="smart_list_assigned_to_me">Mənə təyin olundu</string>
 diff --git a/res/values-be/strings.xml b/res/values-be/strings.xml
-index 9991c1e..2861705 100644
+index 9991c1e..fc2c00c 100644
 --- a/res/values-be/strings.xml
 +++ b/res/values-be/strings.xml
+@@ -556,7 +556,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Каб абмежаваць доступ да спіса, падлучыцеся да Інтэрнэту.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Каб выдаліць удзельніка спіса, падлучыцеся да Інтэрнэту.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Каб спыніць абагульванне, падлучыцеся да Інтэрнэту.</string>
+-    <string name="label_info_sharing_modify_content">Кожны, хто мае гэту спасылку і ўліковы запіс Microsoft, можа далучыцца і рэдагаваць гэты спіс.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Кожны ў вашай арганізацыі, хто мае гэту спасылку, можа далучыцца і рэдагаваць гэты спіс.</string>
+     <string name="label_info_supported_sharing_scenarios">Learn more about list sharing.</string>
+     <string name="label_invite_notification_title">Запрашэнне ў спіс</string>
 @@ -568,7 +568,7 @@
      <string name="label_loading">Загружаецца...</string>
      <string name="label_loading_shared_list">Падрыхтоўка спіса...</string>
@@ -200,14 +261,23 @@ index 9991c1e..2861705 100644
      <string name="share_link_subject_line">Далучыцеся да сумеснага спіса «%1$s», створанага карыстальнікам %2$s праз %3$s</string>
      <string name="sign_out_warning">Калі вы выйдзеце, мы забудзем ваш уліковы запіс на гэтай прыладзе, пакуль вы не ўвойдзеце зноў.</string>
 -    <string name="signin_label_microsoft">Увайдзіце праз уліковы запіс Microsoft, працоўны або школьны ўліковы запіс.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Task skipped for %s days</string>
      <string name="smart_list_all">All</string>
      <string name="smart_list_assigned_to_me">Прызначана вам</string>
 diff --git a/res/values-bg/strings.xml b/res/values-bg/strings.xml
-index c2003dc..ed65d70 100644
+index c2003dc..74d3c80 100644
 --- a/res/values-bg/strings.xml
 +++ b/res/values-bg/strings.xml
+@@ -566,7 +566,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Свържете се към интернет, за да ограничите достъпа до списъка.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Свържете се към интернет, за да премахнете членовете на списъка.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Свържете се към интернет, за да спрете споделянето.</string>
+-    <string name="label_info_sharing_modify_content">Всеки с тази връзка и Акаунт в Microsoft може да се присъедини и редактира този списък.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Всеки във вашата организация с тази връзка може да се присъедини и да редактира този списък.</string>
+     <string name="label_info_supported_sharing_scenarios">Научете повече за споделянето на списък.</string>
+     <string name="label_invite_notification_title">Покана за списък</string>
 @@ -578,7 +578,7 @@
      <string name="label_loading">Зареждане...</string>
      <string name="label_loading_shared_list">Подготвяне на списъка...</string>
@@ -222,14 +292,23 @@ index c2003dc..ed65d70 100644
      <string name="share_link_subject_line">Присъединете се към споделения списък %1$s от %2$s в %3$s</string>
      <string name="sign_out_warning">Когато излезете, ще забравим акаунта ви на това устройство, докато не влезете отново.</string>
 -    <string name="signin_label_microsoft">Влизане със служебен акаунт, учебен акаунт или акаунт в Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Задачата е пропусната в продължение на %s дни</string>
      <string name="smart_list_all">Всички</string>
      <string name="smart_list_assigned_to_me">Възложени на мен</string>
 diff --git a/res/values-bn-rBD/strings.xml b/res/values-bn-rBD/strings.xml
-index 47e5cc1..f5acf2a 100644
+index 47e5cc1..091f2d3 100644
 --- a/res/values-bn-rBD/strings.xml
 +++ b/res/values-bn-rBD/strings.xml
+@@ -488,7 +488,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Connect to the internet to limit list access.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Connect to the internet to remove list members.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Connect to the internet to stop sharing.</string>
+-    <string name="label_info_sharing_modify_content">Anyone with this link and a Microsoft account can join and edit this list.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Anyone in your organization with this link can join and edit this list.</string>
+     <string name="label_info_supported_sharing_scenarios">Learn more about list sharing.</string>
+     <string name="label_invite_notification_title">List invitation</string>
 @@ -500,7 +500,7 @@
      <string name="label_loading">Loading...</string>
      <string name="label_loading_shared_list">Getting list ready...</string>
@@ -244,14 +323,23 @@ index 47e5cc1..f5acf2a 100644
      <string name="share_link_subject_line">Please join shared list \"%1$s\" by \"%2$s\" in %3$s</string>
      <string name="sign_out_warning">"When you sign out we'll forget your account on this device until you sign in again."</string>
 -    <string name="signin_label_microsoft">Sign in with a work, school, or Microsoft account.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Task skipped for %s days</string>
      <string name="smart_list_all">All</string>
      <string name="smart_list_assigned_to_me">Assigned to me</string>
 diff --git a/res/values-ca/strings.xml b/res/values-ca/strings.xml
-index bda580c..4ab9b0d 100644
+index bda580c..06f610a 100644
 --- a/res/values-ca/strings.xml
 +++ b/res/values-ca/strings.xml
+@@ -561,7 +561,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">"Per limitar l'accés a la llista, cal connectar-se a Internet."</string>
+     <string name="label_info_sharing_connection_required_remove_member">Per suprimir membres de la llista, cal connectar-se a Internet.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">"Per aturar l'ús compartit, cal connectar-se a Internet."</string>
+-    <string name="label_info_sharing_modify_content">Qualsevol usuari que tingui aquest enllaç i un compte de Microsoft pot unir-se i editar aquesta llista.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">"Qualsevol persona de l'organització amb aquest enllaç pot unir-se i editar aquesta llista."</string>
+     <string name="label_info_supported_sharing_scenarios">"Més informació sobre l'ús compartit de llistes."</string>
+     <string name="label_invite_notification_title">Invitació a la llista</string>
 @@ -573,7 +573,7 @@
      <string name="label_loading">"S'està carregant..."</string>
      <string name="label_loading_shared_list">"S'està preparant la llista..."</string>
@@ -266,14 +354,23 @@ index bda580c..4ab9b0d 100644
      <string name="share_link_subject_line">Uneix-te a la llista compartida %1$s creada per %2$s amb el %3$s</string>
      <string name="sign_out_warning">"Quan tanquis la sessió, el teu compte s'oblidarà en aquest dispositiu fins que tornis a iniciar la sessió."</string>
 -    <string name="signin_label_microsoft">Inicia la sessió amb un compte Microsoft, laboral o acadèmic.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">"S'ha omès la tasca durant %s dies"</string>
      <string name="smart_list_all">Totes</string>
      <string name="smart_list_assigned_to_me">Assignades al meu usuari</string>
 diff --git a/res/values-cs/strings.xml b/res/values-cs/strings.xml
-index 8586ee7..f6f3eba 100644
+index 8586ee7..4893e0b 100644
 --- a/res/values-cs/strings.xml
 +++ b/res/values-cs/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Pokud chcete omezit přístup k seznamu, připojte se k internetu.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Pokud chcete odebrat členy seznamu, připojte se k internetu.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Pokud chcete ukončit sdílení, připojte se k internetu.</string>
+-    <string name="label_info_sharing_modify_content">K danému seznamu se může připojit a upravit ho kdokoli s tímto odkazem a účtem Microsoft.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">K danému seznamu se může připojit a upravit ho kdokoli z vaší organizace s tímto odkazem.</string>
+     <string name="label_info_supported_sharing_scenarios">Víc informací o sdílení seznamů.</string>
+     <string name="label_invite_notification_title">Pozvánka do seznamu</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">Načítání…</string>
      <string name="label_loading_shared_list">Připravuje se seznam...</string>
@@ -288,14 +385,23 @@ index 8586ee7..f6f3eba 100644
      <string name="share_link_subject_line">Připojte se prosím ke sdílenému seznamu %1$s od: %2$s v aplikaci %3$s.</string>
      <string name="sign_out_warning">Jakmile se odhlásíte, přestaneme si v tomto zařízení pamatovat váš účet, dokud se znovu nepřihlásíte.</string>
 -    <string name="signin_label_microsoft">Přihlaste se pracovním či školním účtem nebo účtem Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Úkol přeskočen na %s dny/dnů</string>
      <string name="smart_list_all">Vše</string>
      <string name="smart_list_assigned_to_me">Mám přiřazeno</string>
 diff --git a/res/values-da/strings.xml b/res/values-da/strings.xml
-index e6a9a97..169767c 100644
+index e6a9a97..d1980b2 100644
 --- a/res/values-da/strings.xml
 +++ b/res/values-da/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Opret forbindelse til internettet for at begrænse listeadgang.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Opret forbindelse til internettet for at fjerne listemedlemmer.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Opret forbindelse til internettet for at ophøre med at dele.</string>
+-    <string name="label_info_sharing_modify_content">Alle med dette link og en Microsoft-konto kan deltage i og redigere listen.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Alle i organisationen med dette link kan deltage i og redigere denne liste.</string>
+     <string name="label_info_supported_sharing_scenarios">Få mere at vide om deling af lister.</string>
+     <string name="label_invite_notification_title">Lav liste til invitation</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">Indlæser...</string>
      <string name="label_loading_shared_list">Listen klargøres...</string>
@@ -310,14 +416,23 @@ index e6a9a97..169767c 100644
      <string name="share_link_subject_line">Bliv en del af vores fælles delte liste %1$s af %2$s i %3$s</string>
      <string name="sign_out_warning">Når du logger ud, bliver din konto glemt på denne enhed, indtil du logger på igen.</string>
 -    <string name="signin_label_microsoft">Log på med en arbejds- eller skolekonto.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Opgaven er sprunget over i %s dage</string>
      <string name="smart_list_all">Alle</string>
      <string name="smart_list_assigned_to_me">Tildelt mig</string>
 diff --git a/res/values-de/strings.xml b/res/values-de/strings.xml
-index c64d9bf..14c17ed 100644
+index c64d9bf..e71500e 100644
 --- a/res/values-de/strings.xml
 +++ b/res/values-de/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Stellen Sie eine Internetverbindung her, um den Listenzugriff einzuschränken.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Stellen Sie eine Internetverbindung her, um Listenmitglieder zu entfernen.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Stellen Sie eine Internetverbindung her, um das Teilen zu beenden.</string>
+-    <string name="label_info_sharing_modify_content">Jeder mit diesem Link und einem Microsoft-Konto kann dieser Liste beitreten und sie bearbeiten.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Jeder in Ihrer Organisation mit diesem Link kann dieser Liste beitreten und sie bearbeiten.</string>
+     <string name="label_info_supported_sharing_scenarios">Weitere Informationen zur Listenenfreigabe.</string>
+     <string name="label_invite_notification_title">Listeneinladung</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">Wird geladen...</string>
      <string name="label_loading_shared_list">Liste wird vorbereitet...</string>
@@ -332,14 +447,23 @@ index c64d9bf..14c17ed 100644
      <string name="share_link_subject_line">Treten Sie bitte der Liste %1$s von %2$s in %3$s bei.</string>
      <string name="sign_out_warning">Wenn Sie sich abmelden, vergessen wir Ihr Konto auf diesem Gerät, bis Sie sich wieder anmelden.</string>
 -    <string name="signin_label_microsoft">Mit einem Geschäfts-, Schul- oder Unikonto oder einem Microsoft-Konto anmelden.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Aufgabe seit %s Tagen übersprungen</string>
      <string name="smart_list_all">Alle</string>
      <string name="smart_list_assigned_to_me">Mir zugewiesen</string>
 diff --git a/res/values-el/strings.xml b/res/values-el/strings.xml
-index 7bce5a5..49b9119 100644
+index 7bce5a5..27d16a4 100644
 --- a/res/values-el/strings.xml
 +++ b/res/values-el/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Συνδεθείτε στο Internet για να περιορίσετε την πρόσβαση στη λίστα.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Συνδεθείτε στο Internet για να καταργήσετε μέλη της λίστας.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Συνδεθείτε στο Internet για να διακόψετε την κοινή χρήση.</string>
+-    <string name="label_info_sharing_modify_content">Οποιοσδήποτε διαθέτει αυτήν τη σύνδεση και μια Λογαριασμός Microsoft μπορεί να συμμετάσχει και να επεξεργαστεί αυτήν τη λίστα.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Οποιοσδήποτε στον οργανισμό σας με αυτήν τη σύνδεση μπορεί να συμμετάσχει και να επεξεργαστεί αυτήν τη λίστα.</string>
+     <string name="label_info_supported_sharing_scenarios">Μάθετε περισσότερα σχετικά με την κοινή χρήση λίστας.</string>
+     <string name="label_invite_notification_title">Πρόσκληση σε λίστα</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">Φόρτωση...</string>
      <string name="label_loading_shared_list">Προετοιμασία λίστας...</string>
@@ -354,14 +478,23 @@ index 7bce5a5..49b9119 100644
      <string name="share_link_subject_line">Συμμετάσχετε στην κοινόχρηστη λίστα %1$s του χρήστη %2$s στην εφαρμογή %3$s</string>
      <string name="sign_out_warning">Όταν εξέρχεστε θα ξεχνάμε τα στοιχεία του λογαριασμού σας σε αυτήν τη συσκευή μέχρι να εισέλθετε ξανά.</string>
 -    <string name="signin_label_microsoft">Είσοδος με εταιρικό ή σχολικό λογαριασμό, ή λογαριασμό Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Η εργασία παραλείφθηκε για %s ημέρες</string>
      <string name="smart_list_all">Όλα</string>
      <string name="smart_list_assigned_to_me">Ανάθεση σε εμένα</string>
 diff --git a/res/values-en-rGB/strings.xml b/res/values-en-rGB/strings.xml
-index 0e73a2a..6892a2d 100644
+index 0e73a2a..f1bf31c 100644
 --- a/res/values-en-rGB/strings.xml
 +++ b/res/values-en-rGB/strings.xml
+@@ -681,7 +681,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Connect to the internet to limit list access.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Connect to the internet to remove list members.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Connect to the internet to stop sharing.</string>
+-    <string name="label_info_sharing_modify_content">Anyone with this link and a Microsoft account can join and edit this list.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Anyone in your organisation with this link can join and edit this list.</string>
+     <string name="label_info_supported_sharing_scenarios">Learn more about list sharing.</string>
+     <string name="label_invite_notification_title">List invitation</string>
 @@ -693,7 +693,7 @@
      <string name="label_loading">Loading...</string>
      <string name="label_loading_shared_list">Getting list ready...</string>
@@ -376,14 +509,23 @@ index 0e73a2a..6892a2d 100644
      <string name="share_link_subject_line">Please join shared list \"%1$s\" by \"%2$s\" in %3$s</string>
      <string name="sign_out_warning">"When you sign out we'll forget your account on this device until you sign in again."</string>
 -    <string name="signin_label_microsoft">Sign in with a work, school, or Microsoft account.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Task skipped for %s days</string>
      <string name="smart_list_all">All</string>
      <string name="smart_list_assigned_to_me">Assigned to me</string>
 diff --git a/res/values-es-rMX/strings.xml b/res/values-es-rMX/strings.xml
-index 277d2f8..327bfa7 100644
+index 277d2f8..4368f86 100644
 --- a/res/values-es-rMX/strings.xml
 +++ b/res/values-es-rMX/strings.xml
+@@ -614,7 +614,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Conectarse a internet para limitar el acceso de la lista.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Conectarse a internet para quitar a integrantes de la lista.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Conectarse a internet para dejar de compartir.</string>
+-    <string name="label_info_sharing_modify_content">Cualquier persona con este vínculo y una cuenta Microsoft puede unirse a esta lista y editarla.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Cualquier usuario de la organización que tenga este vínculo puede unirse a esta lista y editarla.</string>
+     <string name="label_info_supported_sharing_scenarios">Más información sobre el uso compartido de lista.</string>
+     <string name="label_invite_notification_title">Invitación a la lista</string>
 @@ -626,7 +626,7 @@
      <string name="label_loading">Cargando...</string>
      <string name="label_loading_shared_list">Preparando la lista...</string>
@@ -398,14 +540,23 @@ index 277d2f8..327bfa7 100644
      <string name="share_link_subject_line">Únete a lista compartida \"%1$s\" de \"%2$s\" en %3$s</string>
      <string name="sign_out_warning">Cuando cierres sesión, no recordaremos la cuenta en el dispositivo hasta que la vuelvas a iniciar.</string>
 -    <string name="signin_label_microsoft">Inicia sesión con tu cuenta profesional, educativa o de Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Tarea omitida durante %s días</string>
      <string name="smart_list_all">Todo</string>
      <string name="smart_list_assigned_to_me">Asignado a mí</string>
 diff --git a/res/values-es/strings.xml b/res/values-es/strings.xml
-index f03effd..f71039c 100644
+index f03effd..98f3c29 100644
 --- a/res/values-es/strings.xml
 +++ b/res/values-es/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Conectarse a internet para limitar el acceso de la lista.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Conectarse a internet para quitar a integrantes de la lista.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Conectarse a internet para dejar de compartir.</string>
+-    <string name="label_info_sharing_modify_content">Cualquier persona con este vínculo y una cuenta Microsoft puede unirse a esta lista y editarla.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Cualquier usuario de la organización que tenga este vínculo puede unirse a esta lista y editarla.</string>
+     <string name="label_info_supported_sharing_scenarios">Más información sobre el uso compartido de lista.</string>
+     <string name="label_invite_notification_title">Invitación a la lista</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">Cargando...</string>
      <string name="label_loading_shared_list">Preparando la lista...</string>
@@ -420,14 +571,23 @@ index f03effd..f71039c 100644
      <string name="share_link_subject_line">Únete a lista compartida \"%1$s\" de \"%2$s\" en %3$s</string>
      <string name="sign_out_warning">Cuando cierres sesión, no recordaremos la cuenta en el dispositivo hasta que la vuelvas a iniciar.</string>
 -    <string name="signin_label_microsoft">Inicie sesión con su cuenta profesional, educativa o de Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Tarea omitida durante %s días</string>
      <string name="smart_list_all">Todo</string>
      <string name="smart_list_assigned_to_me">Asignadas a mi usuario</string>
 diff --git a/res/values-et/strings.xml b/res/values-et/strings.xml
-index 59b66cb..665f680 100644
+index 59b66cb..d176fad 100644
 --- a/res/values-et/strings.xml
 +++ b/res/values-et/strings.xml
+@@ -566,7 +566,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Loendile juurdepääsu piiramiseks looge Interneti-ühendus.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Loendist liikmete eemaldamiseks looge Interneti-ühendus.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Ühiskasutuse peatamiseks looge Interneti-ühendus.</string>
+-    <string name="label_info_sharing_modify_content">Loendiga saavad liituda ja redigeerida kõik, kellel on see link ja Microsofti konto.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Kõik teie asutuse töötajad, kellel on see link, saavad selle loendi kasutajatega liituda ja seda muuta.</string>
+     <string name="label_info_supported_sharing_scenarios">Lugege lisateavet loendite ühiskasutuse kohta.</string>
+     <string name="label_invite_notification_title">Loendikutse</string>
 @@ -578,7 +578,7 @@
      <string name="label_loading">Laadimine...</string>
      <string name="label_loading_shared_list">Loendi ettevalmistamine...</string>
@@ -442,14 +602,23 @@ index 59b66cb..665f680 100644
      <string name="share_link_subject_line">Liituge %3$s ühisloendi „%1$s\"kasutajatega. Loendi on koostanud %2$s</string>
      <string name="sign_out_warning">Kui logite välja, unustame teie konto selles seadmes kuni teie uue sisselogimiseni.</string>
 -    <string name="signin_label_microsoft">Logige sisse töö-, kooli- või Microsofti kontoga.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Ülesanne on %s päevaks vahele jäetud</string>
      <string name="smart_list_all">Kõik</string>
      <string name="smart_list_assigned_to_me">Mulle määratud</string>
 diff --git a/res/values-eu/strings.xml b/res/values-eu/strings.xml
-index 528cd1f..d1ccc4b 100644
+index 528cd1f..a1b33f1 100644
 --- a/res/values-eu/strings.xml
 +++ b/res/values-eu/strings.xml
+@@ -561,7 +561,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Internetera konektatuta egon behar duzu zerrendarako sarbidea mugatzeko.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Internetera konektatuta egon behar duzu zerrendako kideak kentzeko.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Internetera konektatuta egon behar duzu partekatzeari uzteko.</string>
+-    <string name="label_info_sharing_modify_content">Esteka hau eta Microsoft kontu bat dituen edonork atzitu eta edita dezake zerrenda hau.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Esteka hau duen erakundeko edonork ikusi eta edita dezake zerrenda hau.</string>
+     <string name="label_info_supported_sharing_scenarios">Lortu informazio gehiago zerrenda partekatzeari buruz.</string>
+     <string name="label_invite_notification_title">Zerrendarako gonbidapena</string>
 @@ -573,7 +573,7 @@
      <string name="label_loading">Kargatzen...</string>
      <string name="label_loading_shared_list">Zerrenda prestatzen...</string>
@@ -464,14 +633,23 @@ index 528cd1f..d1ccc4b 100644
      <string name="share_link_subject_line">Sartu \"%1$s\" erabiltzailearen \"%2$s\" zerrendan %3$s aplikazioan</string>
      <string name="sign_out_warning">Saioa amaitzean, berriro hasten duzun arte, ahaztu egingo da zure kontua gailu honetan.</string>
 -    <string name="signin_label_microsoft">Hasi saioa laneko, eskolako edo Microsoft-eko kontuarekin.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Saltatu da zeregina %s egunez</string>
      <string name="smart_list_all">Guztiak</string>
      <string name="smart_list_assigned_to_me">Niri esleituta</string>
 diff --git a/res/values-fa/strings.xml b/res/values-fa/strings.xml
-index 1816c84..32366d2 100644
+index 1816c84..4d1d04b 100644
 --- a/res/values-fa/strings.xml
 +++ b/res/values-fa/strings.xml
+@@ -558,7 +558,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">برای محدود کردن دسترسی به فهرست، به اینترنت وصل شوید.</string>
+     <string name="label_info_sharing_connection_required_remove_member">برای حذف اعضای فهرست، به اینترنت وصل شوید.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">برای جلوگیری از اشتراک‌گذاری، به اینترنت وصل شوید.</string>
+-    <string name="label_info_sharing_modify_content">هر کس با این پیوند و حساب Microsoft می‌تواند به این فهرست بپیوندد و آن را ویرایش کند.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">هر کس در سازمان شما که دارای این پیوند است می‌تواند به این فهرست بپیوندد و آن را ویرایش کند.</string>
+     <string name="label_info_supported_sharing_scenarios">درباره اشتراک‌گذاری فهرست، بیشتر بدانید.</string>
+     <string name="label_invite_notification_title">دعوت‌نامه فهرست</string>
 @@ -570,7 +570,7 @@
      <string name="label_loading">در حال بارگیری...</string>
      <string name="label_loading_shared_list">در حال آماده کردن لیست...</string>
@@ -486,14 +664,23 @@ index 1816c84..32366d2 100644
      <string name="share_link_subject_line">لطفاً به لیست اشتراک‌گذاری‌شده \"%1$s\" که توسط \"%2$s\" در %3$s ایجاد شده بپیوندید</string>
      <string name="sign_out_warning">هنگامی که شما خارج می‌شوید، تا زمانی که شما مجدداً وارد شوید، حسابتان روی این دستگاه فراموش می‌کنیم.</string>
 -    <string name="signin_label_microsoft">با حساب کاری یا مدرسه، یا حساب Microsoft وارد سیستم شوید.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">به‌مدت %s روز از وظیفه صرف نظر شد</string>
      <string name="smart_list_all">همه</string>
      <string name="smart_list_assigned_to_me">محول‌شده به من</string>
 diff --git a/res/values-fi/strings.xml b/res/values-fi/strings.xml
-index 9677e0c..1b30343 100644
+index 9677e0c..6c2a401 100644
 --- a/res/values-fi/strings.xml
 +++ b/res/values-fi/strings.xml
+@@ -577,7 +577,7 @@ Kohde %1$s poistetaan."</string>
+     <string name="label_info_sharing_connection_required_limit_access">Muodosta Internet-yhteys, niin voit rajoittaa luettelon käyttöoikeuksia.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Muodosta Internet-yhteys, niin voit poistaa luettelon jäseniä.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Muodosta Internet-yhteys, niin voit lopettaa jakamisen.</string>
+-    <string name="label_info_sharing_modify_content">Kaikki henkilöt, joilla on tämä linkki ja Microsoft-tili, voivat liittyä tähän luetteloon ja muokata sitä.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Kaikki organisaation käyttäjät, joilla on tämä linkki, voivat liittyä tähän luetteloon ja muokata sitä.</string>
+     <string name="label_info_supported_sharing_scenarios">Lisätietoja luetteloiden jakamisesta.</string>
+     <string name="label_invite_notification_title">Luettelokutsu</string>
 @@ -589,7 +589,7 @@ Kohde %1$s poistetaan."</string>
      <string name="label_loading">Ladataan...</string>
      <string name="label_loading_shared_list">Valmistellaan luetteloa...</string>
@@ -508,14 +695,23 @@ index 9677e0c..1b30343 100644
      <string name="share_link_subject_line">Liity jaettuun luetteloon nimeltä %1$s, jonka %2$s on luonut sovelluksessa %3$s</string>
      <string name="sign_out_warning">Kun kirjaudut ulos, tilisi unohdetaan tällä laitteella, kunnes kirjaudut uudelleen sisään.</string>
 -    <string name="signin_label_microsoft">Kirjaudu sisään työpaikan tai oppilaitoksen tilillä tai Microsoft-tilillä.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Tehtävä on ohitettu %s päivän ajan</string>
      <string name="smart_list_all">Kaikki</string>
      <string name="smart_list_assigned_to_me">Sinulle määritetyt</string>
 diff --git a/res/values-fil/strings.xml b/res/values-fil/strings.xml
-index 29bfdc2..2492c92 100644
+index 29bfdc2..e8d3cef 100644
 --- a/res/values-fil/strings.xml
 +++ b/res/values-fil/strings.xml
+@@ -488,7 +488,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Kumonekta sa internet para limitahan ang access sa listahan.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Kumonekta sa internet para tanggalin ang mga miyembro ng listahan.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Kumonekta sa internet para huminto sa pagbabahagi.</string>
+-    <string name="label_info_sharing_modify_content">Makakasali at makakapag-edit sa listahang ito ang sinumang may ganitong link at isang account sa Microsoft.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Makakasali at makakapag-edit sa listahang ito ang sinumang nasa iyong organisasyon na may ganitong link.</string>
+     <string name="label_info_supported_sharing_scenarios">Alamin pa ang tungkol sa pagbabahagi ng listahan.</string>
+     <string name="label_invite_notification_title">Imbitasyon sa listahan</string>
 @@ -500,7 +500,7 @@
      <string name="label_loading">Nilo-load...</string>
      <string name="label_loading_shared_list">Inihahanda ang listahan...</string>
@@ -530,14 +726,23 @@ index 29bfdc2..2492c92 100644
      <string name="share_link_subject_line">Sumali sa nakabahaging listahan na \"%1$s\" ni \"%2$s\" sa %3$s</string>
      <string name="sign_out_warning">Kapag nag-sign out ka, kakalimutan namin ang iyong account sa device na ito hanggang sa mag-sign in kang muli.</string>
 -    <string name="signin_label_microsoft">Mag-sign in gamit ang account sa trabaho, paaralan, o Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Nilaktawan ang gawain nang %s araw</string>
      <string name="smart_list_all">Lahat</string>
      <string name="smart_list_assigned_to_me">Naitalaga sa akin</string>
 diff --git a/res/values-fr-rCA/strings.xml b/res/values-fr-rCA/strings.xml
-index 8e6c1b6..dc1b798 100644
+index 8e6c1b6..a3705ba 100644
 --- a/res/values-fr-rCA/strings.xml
 +++ b/res/values-fr-rCA/strings.xml
+@@ -683,7 +683,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Connectez-vous à Internet pour limiter l’accès à la liste.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Connectez-vous à Internet pour supprimer des membres de la liste.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Connectez-vous à Internet pour arrêter le partage.</string>
+-    <string name="label_info_sharing_modify_content">Toute personne disposant de ce lien et d’un compte Microsoft peut rejoindre et modifier cette liste.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Toute personne de votre organisation disposant de ce lien peut rejoindre et modifier cette liste.</string>
+     <string name="label_info_supported_sharing_scenarios">En savoir plus sur le partage de listes.</string>
+     <string name="label_invite_notification_title">Invitation à une liste</string>
 @@ -695,7 +695,7 @@
      <string name="label_loading">Chargement en cours...</string>
      <string name="label_loading_shared_list">Préparation en cours de la liste...</string>
@@ -552,14 +757,23 @@ index 8e6c1b6..dc1b798 100644
      <string name="share_link_subject_line">Rejoignez la liste partagée « %1$s » créée par « %2$s » dans %3$s</string>
      <string name="sign_out_warning">Après votre déconnexion, votre compte ne sera plus proposé sur l’écran de connexion.</string>
 -    <string name="signin_label_microsoft">Connectez-vous à l’aide de votre compte professionnel, scolaire ou Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Tâche ignorée pendant %s jours</string>
      <string name="smart_list_all">Toutes</string>
      <string name="smart_list_assigned_to_me">Affectées à moi</string>
 diff --git a/res/values-fr/strings.xml b/res/values-fr/strings.xml
-index 492b15b..390a357 100644
+index 492b15b..54f6c7a 100644
 --- a/res/values-fr/strings.xml
 +++ b/res/values-fr/strings.xml
+@@ -576,7 +576,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Connectez-vous à Internet pour limiter l’accès à la liste.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Connectez-vous à Internet pour supprimer des membres de la liste.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Connectez-vous à Internet pour arrêter le partage.</string>
+-    <string name="label_info_sharing_modify_content">Toute personne disposant de ce lien et d’un compte Microsoft peut rejoindre et modifier cette liste.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Toute personne de votre organisation disposant de ce lien peut rejoindre et modifier cette liste.</string>
+     <string name="label_info_supported_sharing_scenarios">En savoir plus sur le partage de listes.</string>
+     <string name="label_invite_notification_title">Invitation à une liste</string>
 @@ -588,7 +588,7 @@
      <string name="label_loading">Chargement en cours...</string>
      <string name="label_loading_shared_list">Préparation en cours de la liste...</string>
@@ -574,14 +788,23 @@ index 492b15b..390a357 100644
      <string name="share_link_subject_line">Rejoignez la liste partagée « %1$s » créée par « %2$s » dans %3$s</string>
      <string name="sign_out_warning">Après votre déconnexion, votre compte ne sera plus proposé sur l’écran de connexion.</string>
 -    <string name="signin_label_microsoft">Connectez-vous à l’aide de votre compte professionnel, scolaire ou Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Tâche ignorée pendant %s jours</string>
      <string name="smart_list_all">Toutes</string>
      <string name="smart_list_assigned_to_me">Affectées à moi</string>
 diff --git a/res/values-gl/strings.xml b/res/values-gl/strings.xml
-index e389ae8..6df3818 100644
+index e389ae8..34a60d1 100644
 --- a/res/values-gl/strings.xml
 +++ b/res/values-gl/strings.xml
+@@ -561,7 +561,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Conéctate a internet para limitar o acceso á lista.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Conéctate a internet para eliminar membros da lista.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Conéctate a internet para deixar de compartir.</string>
+-    <string name="label_info_sharing_modify_content">Calquera persoa con esta ligazón e unha conta de Microsoft pode unirse a esta lista e editala.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Calquera persoa da túa organización con esta ligazón pode unirse a esta lista e editala.</string>
+     <string name="label_info_supported_sharing_scenarios">Máis información sobre o uso compartido de listas.</string>
+     <string name="label_invite_notification_title">Convite á lista</string>
 @@ -573,7 +573,7 @@
      <string name="label_loading">Cargando...</string>
      <string name="label_loading_shared_list">Preparando a lista...</string>
@@ -596,14 +819,23 @@ index e389ae8..6df3818 100644
      <string name="share_link_subject_line">Únete á lista compartida \"%1$s\" de \"%2$s\" en %3$s</string>
      <string name="sign_out_warning">Cando peches a sesión, esqueceremos a túa conta neste dispositivo ata que volvas iniciar sesión.</string>
 -    <string name="signin_label_microsoft">Inicia sesión cunha conta de Microsoft, de traballo ou escolar</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Saltouse a tarefa durante %s días</string>
      <string name="smart_list_all">Todo</string>
      <string name="smart_list_assigned_to_me">Asignada a min</string>
 diff --git a/res/values-ha-rNG/strings.xml b/res/values-ha-rNG/strings.xml
-index 77b5fd7..6497e84 100644
+index 77b5fd7..af382e8 100644
 --- a/res/values-ha-rNG/strings.xml
 +++ b/res/values-ha-rNG/strings.xml
+@@ -374,7 +374,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Ana buƙata haɗin intanet don a iyakance iso ga.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Ana buƙata haɗin intanet don a cire memban jeri.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Ana buƙata haɗin Intanet don tsayar da rabawa.</string>
+-    <string name="label_info_sharing_modify_content">Duk wanda yake da iso ga zuwa wannan mahaɗi yana iya duba da kuma gyaggyara ƙunshiyar wannan jeri.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Kowa a cikin kamfaninka da yake da iso ga zuwa wannan mahaɗi yana iya duba da kuma gyaggyara ƙunshiyar wannan jeri.</string>
+     <string name="label_info_supported_sharing_scenarios">Learn more about list sharing.</string>
+     <string name="label_invite_notification_title">Jera gayya</string>
 @@ -386,7 +386,7 @@
      <string name="label_loading">Ana lodawa...</string>
      <string name="label_loading_shared_list">Ana shirya da jerin...</string>
@@ -618,14 +850,23 @@ index 77b5fd7..6497e84 100644
      <string name="share_link_subject_line">Don Allah haɗa da rababben jeri \"%1$s\" ta \"%2$s\" a cikin %3$s</string>
      <string name="sign_out_warning">"Idan ka fita waje za mu mantar da asusunka a kan wannan na'ura har sai ka sake shiga kuma."</string>
 -    <string name="signin_label_microsoft">Shiga da wani asusun Microsoft, ko asusun aiki ko makaranta.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="smart_list_all">All</string>
      <string name="smart_list_assigned_to_me">An sanya ga kai</string>
      <string name="smart_list_completed">Completed</string>
 diff --git a/res/values-hi/strings.xml b/res/values-hi/strings.xml
-index 8f52cc1..874070e 100644
+index 8f52cc1..55f5ea9 100644
 --- a/res/values-hi/strings.xml
 +++ b/res/values-hi/strings.xml
+@@ -566,7 +566,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">सूची तक पहुँच सीमित करने के लिए इंटरनेट से कनेक्ट करें.</string>
+     <string name="label_info_sharing_connection_required_remove_member">सूची के सदस्यों को निकालने के लिए इंटरनेट से कनेक्ट करें.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">साझा करना रोकने के लिए इंटरनेट से कनेक्ट करें.</string>
+-    <string name="label_info_sharing_modify_content">जिस भी व्यक्ति के पास यह लिंक और Microsoft खाता है वह इस सूची में शामिल हो सकता है और इसे संपादित कर सकता है.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">आपके संगठन का कोई भी व्यक्ति इस लिंक से शामिल हो सकता है और संपादन कर सकता है.</string>
+     <string name="label_info_supported_sharing_scenarios">सूची साझाकरण के बारे में अधिक जानें.</string>
+     <string name="label_invite_notification_title">सूची का आमंत्रण</string>
 @@ -578,7 +578,7 @@
      <string name="label_loading">लोड कर रहा है...</string>
      <string name="label_loading_shared_list">सूची तैयार हो रही है...</string>
@@ -640,14 +881,23 @@ index 8f52cc1..874070e 100644
      <string name="share_link_subject_line">कृपया %3$s में \"%2$s\" की साझा सूची \"%1$s\" में शामिल हों</string>
      <string name="sign_out_warning">जब आप साइन आउट करते हैं तो हम इस डिवाइस पर तब तक आपके खाते को याद नहीं रखेंगे जब तक कि आप दोबारा साइन इन नहीं करते.</string>
 -    <string name="signin_label_microsoft">कार्यस्थल, विद्यालय या Microsoft खाता से साइन इन करें.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">%s दिनों के लिए छोड़े गए कार्य</string>
      <string name="smart_list_all">सभी</string>
      <string name="smart_list_assigned_to_me">मुझे असाइन किया गया</string>
 diff --git a/res/values-hr/strings.xml b/res/values-hr/strings.xml
-index 6725bc2..abf7bd4 100644
+index 6725bc2..13f387c 100644
 --- a/res/values-hr/strings.xml
 +++ b/res/values-hr/strings.xml
+@@ -577,7 +577,7 @@ Aplikacija %1$s neće se dodati."</string>
+     <string name="label_info_sharing_connection_required_limit_access">Povežite se s internetom da biste ograničili pristup popisu.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Povežite se s internetom da biste uklonili članove popisa.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Povežite se s internetom da biste prekinuli zajedničko korištenje.</string>
+-    <string name="label_info_sharing_modify_content">Svi s ovom vezom i Microsoftovim računom mogu se pridružiti i urediti popis.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Svi u tvrtki ili ustanovi s ovom vezom mogu se pridružiti i urediti popis.</string>
+     <string name="label_info_supported_sharing_scenarios">Saznajte više o zajedničkom korištenju popisa.</string>
+     <string name="label_invite_notification_title">Pozivnica za popis</string>
 @@ -589,7 +589,7 @@ Aplikacija %1$s neće se dodati."</string>
      <string name="label_loading">Učitavanje...</string>
      <string name="label_loading_shared_list">Pripremanje popisa...</string>
@@ -662,14 +912,23 @@ index 6725bc2..abf7bd4 100644
      <string name="share_link_subject_line">Pridružite se zajedničkom popisu \"%1$s\" vlasnika \"%2$s\" u aplikaciji %3$s</string>
      <string name="sign_out_warning">Prilikom odjave mi ćemo zaboraviti račun na ovom uređaju dok se u njega ponovno ne prijavite.</string>
 -    <string name="signin_label_microsoft">Prijavite se pomoću računa tvrtke, računa obrazovne ustanove ili Microsoftova računa.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Zadatak je preskočen %s dana</string>
      <string name="smart_list_all">Sve</string>
      <string name="smart_list_assigned_to_me">Dodijeljeno meni</string>
 diff --git a/res/values-hu/strings.xml b/res/values-hu/strings.xml
-index a1121bb..a1963bc 100644
+index a1121bb..1b57448 100644
 --- a/res/values-hu/strings.xml
 +++ b/res/values-hu/strings.xml
+@@ -577,7 +577,7 @@ A rendszer eltávolítja a következőket: %1$s."</string>
+     <string name="label_info_sharing_connection_required_limit_access">A listához történő hozzáférés korlátozásához csatlakoznia kell az internethez.</string>
+     <string name="label_info_sharing_connection_required_remove_member">A listatagok eltávolításához csatlakoznia kell az internethez.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">A megosztás kikapcsolásához csatlakoznia kell az internethez.</string>
+-    <string name="label_info_sharing_modify_content">E hivatkozás és egy Microsoft-fiók birtokában bárki csatlakozhat a listához és szerkesztheti azt.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">E hivatkozás birtokában szervezete bármely tagja csatlakozhat a listához, és szerkesztheti azt.</string>
+     <string name="label_info_supported_sharing_scenarios">További információ a listamegosztásról.</string>
+     <string name="label_invite_notification_title">Listameghívó</string>
 @@ -589,7 +589,7 @@ A rendszer eltávolítja a következőket: %1$s."</string>
      <string name="label_loading">Betöltés...</string>
      <string name="label_loading_shared_list">Előkészítjük a listát...</string>
@@ -684,14 +943,23 @@ index a1121bb..a1963bc 100644
      <string name="share_link_subject_line">Felkérték, hogy csatlakozzon a(z) %1$s megosztott listához (létrehozója: %2$s) a %3$s appban</string>
      <string name="sign_out_warning">Kijelentkezéskor töröljük az eszközről fiókja adatait az újbóli bejelentkezésig.</string>
 -    <string name="signin_label_microsoft">Jelentkezzen be a munkahelyi fiókjával, az iskolai fiókjával vagy a Microsoft-fiókjával.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">A feladat %s napig ki lett hagyva</string>
      <string name="smart_list_all">Összes</string>
      <string name="smart_list_assigned_to_me">Hozzám rendelve</string>
 diff --git a/res/values-in/strings.xml b/res/values-in/strings.xml
-index f04335a..17cf4fb 100644
+index f04335a..bbb69af 100644
 --- a/res/values-in/strings.xml
 +++ b/res/values-in/strings.xml
+@@ -572,7 +572,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Sambungkan ke internet untuk membatasi akses daftar.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Sambungkan ke internet untuk menghapus anggota daftar.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Sambungkan ke internet untuk berhenti berbagi.</string>
+-    <string name="label_info_sharing_modify_content">Siapa saja dengan tautan ini dan akun Microsoft dapat bergabung dan mengedit daftar ini.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Siapa pun di organisasi Anda dengan link ini dapat bergabung dan mengedit daftar ini.</string>
+     <string name="label_info_supported_sharing_scenarios">Pelajari selengkapnya tentang berbagi daftar.</string>
+     <string name="label_invite_notification_title">Undangan daftar</string>
 @@ -584,7 +584,7 @@
      <string name="label_loading">Memuat...</string>
      <string name="label_loading_shared_list">Menyiapkan daftar...</string>
@@ -706,14 +974,23 @@ index f04335a..17cf4fb 100644
      <string name="share_link_subject_line">Bergabunglah ke daftar bersama %1$s oleh %2$s di %3$s</string>
      <string name="sign_out_warning">Ketika Anda keluar, kami tidak akan mengingat akun di perangkat ini sampai Anda masuk lagi.</string>
 -    <string name="signin_label_microsoft">Masuk dengan akun kerja, sekolah atau Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Tugas dilewati selama %s hari</string>
      <string name="smart_list_all">Semua</string>
      <string name="smart_list_assigned_to_me">Ditetapkan kepada saya</string>
 diff --git a/res/values-is/strings.xml b/res/values-is/strings.xml
-index 3c67d78..2a54baf 100644
+index 3c67d78..5ae0a04 100644
 --- a/res/values-is/strings.xml
 +++ b/res/values-is/strings.xml
+@@ -553,7 +553,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Tengstu internetinu til að takmarka aðgang að lista.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Tengstu internetinu til að fjarlægja meðlimi af lista.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Tengstu internetinu til að hætta að deila.</string>
+-    <string name="label_info_sharing_modify_content">Allir með þennan tengil og Microsoft-reikning geta tengst og breytt þessum lista.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Allir innan stofnunarinnar/fyrirtækisins með þennan tengil geta tengst og breytt þessum lista.</string>
+     <string name="label_info_supported_sharing_scenarios">Frekari upplýsingar um samnýtingu lista.</string>
+     <string name="label_invite_notification_title">Boð í lista</string>
 @@ -565,7 +565,7 @@
      <string name="label_loading">Hleður ...</string>
      <string name="label_loading_shared_list">Gengur frá lista...</string>
@@ -728,14 +1005,23 @@ index 3c67d78..2a54baf 100644
      <string name="share_link_subject_line">Boð um að tengjast sameiginlega listanum „%1$s\" frá „%2$s\" í %3$s</string>
      <string name="sign_out_warning">Þegar þú skráir þig út munum við gleyma reikningnum í þessu tæki þar til þú skráir þig inn aftur.</string>
 -    <string name="signin_label_microsoft">Skráðu þig inn með vinnu-, skóla- eða Microsoft-reikningi.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Verki sleppt í %s daga</string>
      <string name="smart_list_all">Allt</string>
      <string name="smart_list_assigned_to_me">Á minni könnu</string>
 diff --git a/res/values-it/strings.xml b/res/values-it/strings.xml
-index 05ad361..c24f894 100644
+index 05ad361..be23160 100644
 --- a/res/values-it/strings.xml
 +++ b/res/values-it/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">"Connettiti a Internet per limitare l'accesso all'elenco."</string>
+     <string name="label_info_sharing_connection_required_remove_member">"Connettiti a Internet per rimuovere membri dall'elenco."</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Connettiti a Internet per interrompere la condivisione.</string>
+-    <string name="label_info_sharing_modify_content">"Chiunque disponga di questo collegamento e di un account Microsoft può partecipare e modificare l'elenco."</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">"Qualsiasi persona dell'organizzazione con questo collegamento può accedere e modificare questo elenco."</string>
+     <string name="label_info_supported_sharing_scenarios">Ulteriori informazioni sulla condivisione elenchi.</string>
+     <string name="label_invite_notification_title">"Invito all'elenco"</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">Caricamento in corso...</string>
      <string name="label_loading_shared_list">"Preparazione dell'elenco..."</string>
@@ -750,14 +1036,23 @@ index 05ad361..c24f894 100644
      <string name="share_link_subject_line">"Partecipa all'elenco condiviso \"%1$s\" da \"%2$s\" in %3$s"</string>
      <string name="sign_out_warning">Quando esci dimentichiamo il tuo account su questo dispositivo fino a quando non accedi nuovamente.</string>
 -    <string name="signin_label_microsoft">"Accedi con un account Microsoft, aziendale o dell'istituto di istruzione."</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Attività ignorata per %s giorni</string>
      <string name="smart_list_all">Tutti</string>
      <string name="smart_list_assigned_to_me">Assegnate a me</string>
 diff --git a/res/values-iw/strings.xml b/res/values-iw/strings.xml
-index 014e19c..af4f4ab 100644
+index 014e19c..cf4a282 100644
 --- a/res/values-iw/strings.xml
 +++ b/res/values-iw/strings.xml
+@@ -566,7 +566,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">התחבר לאינטרנט כדי להגביל את הגישה לרשימה.</string>
+     <string name="label_info_sharing_connection_required_remove_member">התחבר לאינטרנט כדי להסיר חברים ברשימה.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">התחבר לאינטרנט כדי להפסיק את השיתוף.</string>
+-    <string name="label_info_sharing_modify_content">כל מי שיש לו קישור זה וחשבון Microsoft יכול להצטרף לרשימה זו ולערוך אותה.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">כל אדם בארגון שלך שקיבל קישור זה יכול להצטרף ולערוך רשימה זו.</string>
+     <string name="label_info_supported_sharing_scenarios">קבל מידע נוסף על שיתוף רשימות.</string>
+     <string name="label_invite_notification_title">הזמנה לרשימה</string>
 @@ -578,7 +578,7 @@
      <string name="label_loading">טוען...</string>
      <string name="label_loading_shared_list">מכין את הרשימה...</string>
@@ -772,14 +1067,23 @@ index 014e19c..af4f4ab 100644
      <string name="share_link_subject_line">מוזמן/ת להצטרף לרשימה המשותפת \"%1$s\" מאת \"%2$s\" ביישום \"%3$s\"</string>
      <string name="sign_out_warning">כאשר תצא, נשכח את החשבון שלך במכשיר זה עד שתיכנס שוב.</string>
 -    <string name="signin_label_microsoft">היכנס באמצעות חשבון בעבודה או בבית ספר או חשבון Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">המערכת דילגה למשך %s ימים</string>
      <string name="smart_list_all">הכל</string>
      <string name="smart_list_assigned_to_me">הוקצה עבורי</string>
 diff --git a/res/values-ja/strings.xml b/res/values-ja/strings.xml
-index 9e25ea7..809a739 100644
+index 9e25ea7..e71b948 100644
 --- a/res/values-ja/strings.xml
 +++ b/res/values-ja/strings.xml
+@@ -581,7 +581,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">リストへのアクセスを制限するにはインターネットに接続してください。</string>
+     <string name="label_info_sharing_connection_required_remove_member">リスト メンバーを削除するにはインターネットに接続してください。</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">共有を停止するにはインターネットに接続してください。</string>
+-    <string name="label_info_sharing_modify_content">このリンクと Microsoft アカウントを持つユーザーはだれでも、このリストに参加して編集できます。</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">このリンクを知っている組織内のすべてのユーザーが、このリストに参加して編集できます。</string>
+     <string name="label_info_supported_sharing_scenarios">リスト の共有に関する詳細をご覧ください。</string>
+     <string name="label_invite_notification_title">リストの招待</string>
 @@ -593,7 +593,7 @@
      <string name="label_loading">読み込み中...</string>
      <string name="label_loading_shared_list">リストを準備しています...</string>
@@ -794,14 +1098,23 @@ index 9e25ea7..809a739 100644
      <string name="share_link_subject_line">%2$s が %3$s に作成した共有リスト \"%1$s\" に参加してください</string>
      <string name="sign_out_warning">サインアウトすると、再度サインインするまで、このデバイス上にアカウントは保持されません。</string>
 -    <string name="signin_label_microsoft">職場、学校、または Microsoft アカウントでサインインします。</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">タスクは %s 日間スキップされました</string>
      <string name="smart_list_all">すべて</string>
      <string name="smart_list_assigned_to_me">自分に割り当て</string>
 diff --git a/res/values-kk/strings.xml b/res/values-kk/strings.xml
-index d5db51a..3edab63 100644
+index d5db51a..c12445f 100644
 --- a/res/values-kk/strings.xml
 +++ b/res/values-kk/strings.xml
+@@ -564,7 +564,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Қатынасу рұқсатын шектеу үшін интернетке қосылыңыз.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Қатысушыларды тізімнен жою үшін, интернетке қосылыңыз.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Ортақ пайдалануды тоқтату үшін, интернетке қосылыңыз.</string>
+-    <string name="label_info_sharing_modify_content">Осы сілтемеге және Microsoft тіркелгісіне ие кез келген пайдаланушы осы тізімге қосыла және оны өңдей алады.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Ұйымыңыздағы осы сілтемеге ие кез келген пайдаланушы осы тізімге қосыла және оны өңдей алады.</string>
+     <string name="label_info_supported_sharing_scenarios">Тізімді ортақ пайдалану туралы қосымша ақпарат алу.</string>
+     <string name="label_invite_notification_title">Тізімге шақыру</string>
 @@ -576,7 +576,7 @@
      <string name="label_loading">Жүктелуде...</string>
      <string name="label_loading_shared_list">Тізім дайындалуда...</string>
@@ -816,14 +1129,23 @@ index d5db51a..3edab63 100644
      <string name="share_link_subject_line">%3$s бағдарламасында %2$s атты пайдаланушы бөліскен %1$s тізіміне қосылыңыз</string>
      <string name="sign_out_warning">Жүйеден шықсаңыз, осы құрылғыдағы тіркелгіңіз жүйеге қайта кіргенше ұмытылады.</string>
 -    <string name="signin_label_microsoft">Жұмыс, мектеп немесе Microsoft тіркелгісімен кіру.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Тапсырма %s күнге өткізіп жіберілді</string>
      <string name="smart_list_all">Барлығы</string>
      <string name="smart_list_assigned_to_me">Маған тағайындалғандар</string>
 diff --git a/res/values-km-rKH/strings.xml b/res/values-km-rKH/strings.xml
-index 2ffaf2c..5156789 100644
+index 2ffaf2c..e1d2ba9 100644
 --- a/res/values-km-rKH/strings.xml
 +++ b/res/values-km-rKH/strings.xml
+@@ -614,7 +614,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">ភ្ជាប់ទៅអ៊ីនធឺណិត ដើម្បីដាក់កំហិតលើការចូលប្រើបញ្ជី។</string>
+     <string name="label_info_sharing_connection_required_remove_member">ភ្ជាប់ទៅអ៊ីនធឺណិត ដើម្បីដកសមាជិកក្នុងបញ្ជីចេញ។</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">ភ្ជាប់ទៅអ៊ីនធឺណិត ដើម្បីបញ្ឈប់ការចែករំលែក។</string>
+-    <string name="label_info_sharing_modify_content">គ្រប់គ្នាដែលមានតំណនេះ និងគណនី Microsoft អាចចូលរួម និងកែសម្រួលបញ្ជីនេះបាន។</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">គ្រប់គ្នានៅក្នុងអង្គភាពរបស់អ្នកដែលមានតំណនេះអាចចូលរួម និងកែសម្រួលបញ្ជីនេះបាន។</string>
+     <string name="label_info_supported_sharing_scenarios">ស្វែងយល់បន្ថែមអំពីការចែករំលែកបញ្ជី។</string>
+     <string name="label_invite_notification_title">ការអញ្ជើញឱ្យចូលរួមបញ្ជី</string>
 @@ -626,7 +626,7 @@
      <string name="label_loading">កំពុងផ្ទុក...</string>
      <string name="label_loading_shared_list">កំពុងរៀបចំឱ្យបញ្ជីរួចរាល់...</string>
@@ -838,14 +1160,23 @@ index 2ffaf2c..5156789 100644
      <string name="share_link_subject_line">សូមចូលរួមក្នុងបញ្ជីដែលបានចែករំលែក \"%1$s\" របស់ \"%2$s\" នៅ​ក្នុង %3$s</string>
      <string name="sign_out_warning">នៅពេលអ្នក​ចុះឈ្មោះចេញ យើងនឹង​ភ្លេចគណនី​របស់អ្នក​នៅលើឧបករណ៍នេះ​ រហូតទាល់តែ​ចុះឈ្មោះចូលម្ដងទៀត។</string>
 -    <string name="signin_label_microsoft">ចុះឈ្មោះចូលជាមួយគណនី Microsoft ឬគណនីការងារ ឬគណនីសាលារៀន។</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">បានរំលងកិច្ចការរយៈពេល %s ថ្ងៃ</string>
      <string name="smart_list_all">ទាំងអស់</string>
      <string name="smart_list_assigned_to_me">បានកំណត់ឱ្យខ្ញុំ</string>
 diff --git a/res/values-kn/strings.xml b/res/values-kn/strings.xml
-index 5b74d5c..d64eec0 100644
+index 5b74d5c..a405ab9 100644
 --- a/res/values-kn/strings.xml
 +++ b/res/values-kn/strings.xml
+@@ -558,7 +558,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">ಪಟ್ಟಿ ಪ್ರವೇಶ ಮಿತಿಗೊಳಿಸಲು ಇಂಟರ್ನೆಟ್‌ಗೆ ಸಂಪರ್ಕಪಡಿಸಿ.</string>
+     <string name="label_info_sharing_connection_required_remove_member">ಪಟ್ಟಿ ಸದಸ್ಯರನ್ನು ತೆಗೆದುಹಾಕಲು ಇಂಟರ್ನೆಟ್‌ಗೆ ಸಂಪರ್ಕಪಡಿಸಿ.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">ಹಂಚಿಕೊಳ್ಳುವುದನ್ನು ನಿಲ್ಲಿಸಲು ಇಂಟರ್ನೆಟ್‌ಗೆ ಸಂಪರ್ಕಪಡಿಸಿ.</string>
+-    <string name="label_info_sharing_modify_content">ಈ ಲಿಂಕ್ ಮತ್ತು Microsoft ಖಾತೆ ಹೊಂದಿರುವ ಯಾರಾದರೂ ಸೇರಿಕೊಳ್ಳಬಹುದು ಮತ್ತು ಈ ಪಟ್ಟಿಯನ್ನು ಸಂಪಾದಿಸಬಹುದು.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">ಈ ಲಿಂಕ್‌ ಹೊಂದಿರುವ ನಿಮ್ಮ ಸಂಸ್ಥೆಯಲ್ಲಿರುವ ಯಾರಾದರೂ ಸೇರಿಕೊಳ್ಳಬಹುದು ಮತ್ತು ಈ ಪಟ್ಟಿಯನ್ನು ಸಂಪಾದಿಸಬಹುದು.</string>
+     <string name="label_info_supported_sharing_scenarios">ಪಟ್ಟಿ ಹಂಚಿಕೊಳ್ಳುವ ಕುರಿತು ಮತ್ತಷ್ಟು ತಿಳಿಯಿರಿ.</string>
+     <string name="label_invite_notification_title">ಪಟ್ಟಿ ಆಮಂತ್ರಣ</string>
 @@ -570,7 +570,7 @@
      <string name="label_loading">ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...</string>
      <string name="label_loading_shared_list">ಪಟ್ಟಿಯನ್ನು ಸಿದ್ಧಗೊಳಿಸಲಾಗುತ್ತಿದೆ...</string>
@@ -860,14 +1191,23 @@ index 5b74d5c..d64eec0 100644
      <string name="share_link_subject_line">ದಯವಿಟ್ಟು \"%1$s\" ಅವರಿಂದ %2$s ನಲ್ಲಿ ಹಂಚಿದ ಪಟ್ಟಿ \"%3$s\" ಗೆ ಸೇರಿರಿ</string>
      <string name="sign_out_warning">ನೀವು ಸೈನ್ ಔಟ್ ಮಾಡಿದಾಗ ನೀವು ಮತ್ತೊಮ್ಮೆ ಸೈನ್ ಇನ್ ಮಾಡುವ ತನಕ ಈ ಸಾಧನದಲ್ಲಿ ನಿಮ್ಮ ಖಾತೆಯನ್ನು ನಾವು ಮರೆಯುತ್ತೇವೆ.</string>
 -    <string name="signin_label_microsoft">ಕೆಲಸ, ಶಾಲೆ ಅಥವಾ Microsoft ಖಾತೆಯೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">ಕಾರ್ಯವನ್ನು %s ದಿನಗಳ ತನಕ ಸ್ಕಿಪ್‌ ಮಾಡಲಾಗಿದೆ</string>
      <string name="smart_list_all">ಎಲ್ಲಾ</string>
      <string name="smart_list_assigned_to_me">ನನಗೆ ನಿಯೋಜಿಸಲಾಗಿದೆ</string>
 diff --git a/res/values-ko/strings.xml b/res/values-ko/strings.xml
-index e5203e2..5550c7e 100644
+index e5203e2..40d36ab 100644
 --- a/res/values-ko/strings.xml
 +++ b/res/values-ko/strings.xml
+@@ -581,7 +581,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">인터넷에 연결해 목록 액세스를 제한합니다.</string>
+     <string name="label_info_sharing_connection_required_remove_member">인터넷에 연결해 목록 구성원을 제거합니다.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">인터넷에 연결해 공유를 중지합니다.</string>
+-    <string name="label_info_sharing_modify_content">이 링크와 Microsoft 계정 있는 모든 사용자가 이 목록에 참가하고 편집할 수 있습니다.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">이 링크를 가진 조직의 모든 사용자가 이 목록에 참가하고 편집할 수 있습니다.</string>
+     <string name="label_info_supported_sharing_scenarios">목록 공유에 대해 자세히 알아보세요.</string>
+     <string name="label_invite_notification_title">목록 초대</string>
 @@ -593,7 +593,7 @@
      <string name="label_loading">로드 중...</string>
      <string name="label_loading_shared_list">목록 준비 중...</string>
@@ -882,14 +1222,23 @@ index e5203e2..5550c7e 100644
      <string name="share_link_subject_line">%3$s에서 \"%2$s\" 님의 공유 목록 \"%1$s\"에 참여하세요.</string>
      <string name="sign_out_warning">로그아웃하면 다시 로그인할 때까지 이 장치에서 계정이 기억되지 않습니다.</string>
 -    <string name="signin_label_microsoft">회사, 학교 또는 Microsoft 계정으로 로그인</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">%s일 동안 작업 건너뛰기</string>
      <string name="smart_list_all">모두</string>
      <string name="smart_list_assigned_to_me">나에게 할당됨</string>
 diff --git a/res/values-lo/strings.xml b/res/values-lo/strings.xml
-index 8758342..df4db64 100644
+index 8758342..e732f7a 100644
 --- a/res/values-lo/strings.xml
 +++ b/res/values-lo/strings.xml
+@@ -556,7 +556,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">ກະລຸນາເຊື່ອມຕໍ່ອິນເຕີເນັດເພື່ອຈຳກັດການເຂົ້າເຖິງລາຍການ.</string>
+     <string name="label_info_sharing_connection_required_remove_member">ເຊື່ອມຕໍ່ອິນເຕີເນັດເພື່ອລຶບສະມາຊິກລາຍການອອກ.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">ເຊື່ອມຕໍ່ອິນເຕີເນັດເພື່ອຢຸດການແບ່ງປັນ.</string>
+-    <string name="label_info_sharing_modify_content">ທຸກຄົນທີ່ມີລິ້ງນີ້ ແລະ ມີບັນຊີ Microsoft ຈະສາມາດເຂົ້າຮ່ວມ ແລະ ແກ້ໄຂລາຍການນີ້ໄດ້.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">ຄົນໃນອົງການຂອງທ່ານທີ່ມີລິ້ງນີ້ຈະສາມາດເຂົ້າຮ່ວມ ແລະ ແກ້ໄຂລາຍການນີ້ໄດ້.</string>
+     <string name="label_info_supported_sharing_scenarios">ສຶກສາເພີ່ມເຕີມກ່ຽວກັບການແບ່ງປັນລາຍການ</string>
+     <string name="label_invite_notification_title">ລາຍການການເຊີນ</string>
 @@ -568,7 +568,7 @@
      <string name="label_loading">ກຳລັງໂຫລດ...</string>
      <string name="label_loading_shared_list">ກຳລັງກຽມລາຍການໃຫ້ພ້ອມ...</string>
@@ -904,14 +1253,23 @@ index 8758342..df4db64 100644
      <string name="share_link_subject_line">ກະລຸນາເຂົ້າຮ່ວມລາຍການທີ່ແບ່ງປັນ \"%1$s\" ໂດຍ \"%2$s\" ໃນ %3$s</string>
      <string name="sign_out_warning">ເມື່ອທ່ານອອກຈາກລະບົບ, ພວກເຮົາຈະລືບບັນຊີຂອງທ່ານຢູ່ອຸປະກອນນີ້ຈົນກວ່າທ່ານຈະລົງຊື່ເຂົ້າໃຊ້ອີກເທື່ອໜຶ່ງ.</string>
 -    <string name="signin_label_microsoft">ລົງຊື່ເຂົ້າໃຊ້ດ້ວຍບັນຊີບ່ອນເຮັດວຽກ, ບັນຊີໂຮງຮຽນ ຫຼື ບັນຊີ Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">ຂ້າມໜ້າວຽກເປັນເວລາ %s ມື້</string>
      <string name="smart_list_all">ທັງໝົດ</string>
      <string name="smart_list_assigned_to_me">ມອບໝາຍໃຫ້ຂ້ອຍແລ້ວ</string>
 diff --git a/res/values-lt/strings.xml b/res/values-lt/strings.xml
-index 94cae1d..721d83e 100644
+index 94cae1d..2bda4d0 100644
 --- a/res/values-lt/strings.xml
 +++ b/res/values-lt/strings.xml
+@@ -566,7 +566,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Norint apriboti šį sąrašą, reikia prisijungti prie interneto.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Norint pašalinti sąrašo narius, reikia prisijungti prie interneto.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Norint sustabdyti bendrinimą, reikia prisijungti prie interneto.</string>
+-    <string name="label_info_sharing_modify_content">Bet kas, turintis šį saitą ir „Microsoft\" paskyrą, gali prisijungti ir redaguoti šį sąrašą.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Kiekvienas jūsų organizacijos narys, turintis šį saitą, gali prisijungti ir redaguoti šį sąrašą.</string>
+     <string name="label_info_supported_sharing_scenarios">Sužinokite daugiau apie sąrašų bendrinimą.</string>
+     <string name="label_invite_notification_title">Sąrašo kvietimas</string>
 @@ -578,7 +578,7 @@
      <string name="label_loading">Įkeliama...</string>
      <string name="label_loading_shared_list">Ruošiamas sąrašas...</string>
@@ -926,14 +1284,23 @@ index 94cae1d..721d83e 100644
      <string name="share_link_subject_line">Prisijunkite prie bendrinamo sąrašo „%1$s\", kurį vartotojas %2$s sukūrė naudodamas „%3$s\"</string>
      <string name="sign_out_warning">Kai atsijungsite, mes pamiršime jūsų paskyrą šiame įrenginyje tol, kol vėl prisijungsite.</string>
 -    <string name="signin_label_microsoft">Prisijunkite naudodami darbo, mokymo įstaigos arba „Microsoft\" paskyrą.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Užduotis praleista %s d.</string>
      <string name="smart_list_all">Visos</string>
      <string name="smart_list_assigned_to_me">Paskirta man</string>
 diff --git a/res/values-lv/strings.xml b/res/values-lv/strings.xml
-index 33ce7e7..2eda8ee 100644
+index 33ce7e7..cb26346 100644
 --- a/res/values-lv/strings.xml
 +++ b/res/values-lv/strings.xml
+@@ -566,7 +566,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Lai ierobežotu piekļuvi sarakstam, izveidojiet interneta savienojumu.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Lai noņemtu saraksta dalībniekus, izveidojiet interneta savienojumu.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Lai pārtrauktu koplietošanu, izveidojiet interneta savienojumu.</string>
+-    <string name="label_info_sharing_modify_content">Ikviens, kam ir šī saite un Microsoft konts var pievienoties un rediģēt šo sarakstu.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Ikviens jūsu organizācijā, kam ir šī saite, var pievienoties un rediģēt šo sarakstu.</string>
+     <string name="label_info_supported_sharing_scenarios">Papildinformācija par saraksta koplietošanu.</string>
+     <string name="label_invite_notification_title">Saraksta uzaicinājums</string>
 @@ -578,7 +578,7 @@
      <string name="label_loading">Notiek ielāde...</string>
      <string name="label_loading_shared_list">Sagatavo sarakstu...</string>
@@ -948,14 +1315,23 @@ index 33ce7e7..2eda8ee 100644
      <string name="share_link_subject_line">Lūdzu, pievienojieties koplietojamam sarakstam %1$s, ko izveidoja %2$s, izmantojot %3$s</string>
      <string name="sign_out_warning">Kad izrakstīsities, mēs aizmirsīsim jūsu kontu šajā ierīcē līdz brīdim, kad atkal pierakstīsities.</string>
 -    <string name="signin_label_microsoft">Pierakstieties ar darba, mācību vai Microsoft kontu.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Uzdevums izlaists %s dienām</string>
      <string name="smart_list_all">Visi</string>
      <string name="smart_list_assigned_to_me">Piešķirts man</string>
 diff --git a/res/values-mk/strings.xml b/res/values-mk/strings.xml
-index 34a432a..910ae67 100644
+index 34a432a..46717b3 100644
 --- a/res/values-mk/strings.xml
 +++ b/res/values-mk/strings.xml
+@@ -558,7 +558,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Поврзете се на интернет за да го ограничите пристапот до списокот.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Поврзете се на интернет за да ги отстраните членовите од списокот.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Поврзете се на интернет за да престанете со споделување.</string>
+-    <string name="label_info_sharing_modify_content">Секој што има пристап до оваа врска и сметка на Microsoft може да се придружи и да го уреди овој список.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Секој од организацијата што има пристап до оваа врска може да се придружи и да го уреди овој список.</string>
+     <string name="label_info_supported_sharing_scenarios">Дознајте повеќе за споделување списоци</string>
+     <string name="label_invite_notification_title">Покана за списокот</string>
 @@ -570,7 +570,7 @@
      <string name="label_loading">Се вчитува...</string>
      <string name="label_loading_shared_list">Списокот се подготвува...</string>
@@ -970,14 +1346,23 @@ index 34a432a..910ae67 100644
      <string name="share_link_subject_line">Придружете се во споделениот список „%1$s\" на„%2$s\" во %3$s</string>
      <string name="sign_out_warning">Кога ќе се одјавите, ќе ја заборавиме вашата сметка на овој уред додека да се пријавите повторно.</string>
 -    <string name="signin_label_microsoft">Пријавете се со службена, училишна или сметка на Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Задачата е прескокната за %s денови</string>
      <string name="smart_list_all">Сите</string>
      <string name="smart_list_assigned_to_me">Доделени на мене</string>
 diff --git a/res/values-ml/strings.xml b/res/values-ml/strings.xml
-index e6869c2..76f2238 100644
+index e6869c2..b99fa14 100644
 --- a/res/values-ml/strings.xml
 +++ b/res/values-ml/strings.xml
+@@ -558,7 +558,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">ലിസ്റ്റ് ആക്‌സസ് പരിമിതപ്പെടുത്താൻ ഇന്റർനെറ്റിൽ ബന്ധിപ്പിക്കുക.</string>
+     <string name="label_info_sharing_connection_required_remove_member">ലിസ്റ്റ് അംഗങ്ങളെ നീക്കംചെയ്യാൻ ഇന്റർനെറ്റിൽ ബന്ധിപ്പിക്കുക.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">പങ്കിടൽ നിർത്താൻ ഇന്‍റർനെറ്റിൽ ബന്ധിപ്പിക്കുക.</string>
+-    <string name="label_info_sharing_modify_content">ഈ ലിങ്കും ഒരു Microsoft അക്കൗണ്ടും ഉള്ള ആർക്കും ഈ ലിസ്റ്റിൽ ചേരാനും ചിട്ടപ്പെടുത്താനും കഴിയും.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">ഈ ലിങ്കുള്ള നിങ്ങളുടെ ഓർഗനൈസേഷനിലെ ആർക്കും ഈ ലിസ്റ്റിൽ ചേരാനും ചിട്ടപ്പെടുത്താനും കഴിയും.</string>
+     <string name="label_info_supported_sharing_scenarios">ലിസ്റ്റ് പങ്കിടൽ സംബന്ധിച്ച് കൂടുതലറിയുക.</string>
+     <string name="label_invite_notification_title">ലിസ്റ്റ് ക്ഷണം</string>
 @@ -570,7 +570,7 @@
      <string name="label_loading">ലോഡുചെയ്യുന്നു...</string>
      <string name="label_loading_shared_list">ലിസ്റ്റ് തയ്യാറാക്കുന്നു...</string>
@@ -992,14 +1377,23 @@ index e6869c2..76f2238 100644
      <string name="share_link_subject_line">%3$s എന്നതിൽ \"%2$s\" സൃഷ്‌ടിച്ച \"%1$s\" എന്ന പങ്കിട്ട ലിസ്റ്റിൽ ചേരുക</string>
      <string name="sign_out_warning">നിങ്ങൾ സൈനൗട്ട് ചെയ്‌താൽ, വീണ്ടും സൈനിൻ ചെയ്യുന്നതുവരെ ഈ ഉപകരണത്തിൽ നിങ്ങളുടെ അക്കൗണ്ട് ഞങ്ങൾ ഓർമ്മിച്ചുവയ്‌ക്കുകയില്ല.</string>
 -    <string name="signin_label_microsoft">നിങ്ങളുടെ ഔദ്യോഗിക, സ്‌കൂൾ അല്ലെങ്കിൽ Microsoft അക്കൗണ്ട് ഉപയോഗിച്ച് സൈനിൻ ചെയ്യുക.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">%s ദിവസത്തേക്ക് ചുമതല ഒഴിവാക്കി</string>
      <string name="smart_list_all">എല്ലാം</string>
      <string name="smart_list_assigned_to_me">എനിക്ക് അസൈൻ ചെയ്തത്</string>
 diff --git a/res/values-ms/strings.xml b/res/values-ms/strings.xml
-index 10cc650..641b317 100644
+index 10cc650..1055d9c 100644
 --- a/res/values-ms/strings.xml
 +++ b/res/values-ms/strings.xml
+@@ -566,7 +566,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Sambung melalui Internet untuk mengehadkan capaian senarai.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Sambung melalui Internet untuk mengalih keluar ahli senarai.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Sambung melalui Internet untuk menghentikan perkongsian.</string>
+-    <string name="label_info_sharing_modify_content">Sesiapa sahaja dengan pautan ini dan akaun Microsoft boleh menyertai dan mengedit senarai ini.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Sesiapa sahaja dalam organisasi anda dengan pautan ini boleh menyertai dan mengedit senarai ini.</string>
+     <string name="label_info_supported_sharing_scenarios">Ketahui lebih lanjut tentang perkongsian senarai.</string>
+     <string name="label_invite_notification_title">Jemputan senarai</string>
 @@ -578,7 +578,7 @@
      <string name="label_loading">Memuat...</string>
      <string name="label_loading_shared_list">Menyediakan senarai...</string>
@@ -1014,14 +1408,23 @@ index 10cc650..641b317 100644
      <string name="share_link_subject_line">Sila sertai senarai kongsi %1$s oleh %2$s dalam %3$s</string>
      <string name="sign_out_warning">Apabila anda mendaftar keluar kami akan melupakan akaun anda pada peranti ini sehingga anda mendaftar masuk semula.</string>
 -    <string name="signin_label_microsoft">Daftar masuk dengan akaun kerja, sekolah, atau Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Tugasan dilangkau selama %s hari</string>
      <string name="smart_list_all">Semua</string>
      <string name="smart_list_assigned_to_me">Diuntukkan kepada saya</string>
 diff --git a/res/values-nb-rNO/strings.xml b/res/values-nb-rNO/strings.xml
-index a91168b..959c2be 100644
+index a91168b..02fb46d 100644
 --- a/res/values-nb-rNO/strings.xml
 +++ b/res/values-nb-rNO/strings.xml
+@@ -614,7 +614,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Koble til Internett for å begrense listetilgang.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Koble til Internett for å fjerne listemedlemmer.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Koble til Internett for å slutte å dele.</string>
+-    <string name="label_info_sharing_modify_content">Alle med denne koblingen og en Microsoft-konto kan bli med i og redigere denne listen.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Alle i organisasjonen som har denne koblingen, kan bli med i og redigere denne listen.</string>
+     <string name="label_info_supported_sharing_scenarios">Finn ut mer om listedeling.</string>
+     <string name="label_invite_notification_title">Listeinvitasjon</string>
 @@ -626,7 +626,7 @@
      <string name="label_loading">Laster inn ...</string>
      <string name="label_loading_shared_list">Klargjør listen ...</string>
@@ -1036,14 +1439,23 @@ index a91168b..959c2be 100644
      <string name="share_link_subject_line">Bli med i den delte listen %1$s av %2$s i %3$s</string>
      <string name="sign_out_warning">Når du logger av, glemmer vi kontoen på denne enheten til du logger på igjen.</string>
 -    <string name="signin_label_microsoft">Logg på med jobb-, skole- eller Microsoft-kontoen.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Oppgave hoppet over i %s dager</string>
      <string name="smart_list_all">Alle</string>
      <string name="smart_list_assigned_to_me">Tilordnet til meg</string>
 diff --git a/res/values-nl/strings.xml b/res/values-nl/strings.xml
-index e436ddb..38f4c27 100644
+index e436ddb..452ae04 100644
 --- a/res/values-nl/strings.xml
 +++ b/res/values-nl/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Maak verbinding met internet om toegang tot de lijst te beperken.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Maak verbinding met internet om lijstleden te verwijderen.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Maak verbinding met internet om te stoppen met delen.</string>
+-    <string name="label_info_sharing_modify_content">Iedereen met deze koppeling en een Microsoft-account kan deelnemen aan deze lijst en deze bewerken.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Iedereen in uw organisatie met deze koppeling kan deelnemen aan deze lijst en deze bewerken.</string>
+     <string name="label_info_supported_sharing_scenarios">Meer informatie over het delen van lijsten.</string>
+     <string name="label_invite_notification_title">Lijstuitnodiging</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">Bezig met laden…</string>
      <string name="label_loading_shared_list">Lijst voorbereiden...</string>
@@ -1058,14 +1470,23 @@ index e436ddb..38f4c27 100644
      <string name="share_link_subject_line">Neem deel aan de gedeelde lijst %1$s van %2$s in %3$s</string>
      <string name="sign_out_warning">Wanneer u zich afmeldt, wordt uw account op dit apparaat vergeten totdat u zich opnieuw aanmeldt.</string>
 -    <string name="signin_label_microsoft">Meld u aan met een werk- of schoolaccount, of met een Microsoft-account.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Taak %s dagen overgeslagen</string>
      <string name="smart_list_all">Alle</string>
      <string name="smart_list_assigned_to_me">Toegewezen aan mij</string>
 diff --git a/res/values-pl/strings.xml b/res/values-pl/strings.xml
-index 15446c7..ca615b6 100644
+index 15446c7..407fb9c 100644
 --- a/res/values-pl/strings.xml
 +++ b/res/values-pl/strings.xml
+@@ -576,7 +576,7 @@ Konto %1$s zostanie usunięte."</string>
+     <string name="label_info_sharing_connection_required_limit_access">Połącz się z Internetem, aby ograniczyć dostęp do listy.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Połącz się z Internetem, aby usunąć elementy członkowskie listy.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Połącz się z Internetem, aby zatrzymać udostępnianie.</string>
+-    <string name="label_info_sharing_modify_content">Każda osoba z tym linkiem i konto Microsoft może dołączyć do tej listy i edytować tę listę.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Każda osoba w organizacji dysponująca tym linkiem może dołączyć do tej listy i edytować tę listę.</string>
+     <string name="label_info_supported_sharing_scenarios">Dowiedz się więcej o udostępnianiu listy.</string>
+     <string name="label_invite_notification_title">Zaproszenie do listy</string>
 @@ -588,7 +588,7 @@ Konto %1$s zostanie usunięte."</string>
      <string name="label_loading">Trwa ładowanie...</string>
      <string name="label_loading_shared_list">Trwa przygotowywanie listy...</string>
@@ -1080,14 +1501,23 @@ index 15446c7..ca615b6 100644
      <string name="share_link_subject_line">Dołącz do udostępnionej listy „%1$s\" utworzonej przez użytkownika „%2$s\" w aplikacji %3$s</string>
      <string name="sign_out_warning">Po wylogowaniu zapomnimy Twoje konto na tym urządzeniu, dopóki nie zalogujesz się ponownie.</string>
 -    <string name="signin_label_microsoft">Zaloguj się przy użyciu konta służbowego lub konta Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Zadanie pominięte przez %s dni</string>
      <string name="smart_list_all">Wszystkie</string>
      <string name="smart_list_assigned_to_me">Przydzielone do mnie</string>
 diff --git a/res/values-pt-rBR/strings.xml b/res/values-pt-rBR/strings.xml
-index 48dfb31..258de41 100644
+index 48dfb31..8370c70 100644
 --- a/res/values-pt-rBR/strings.xml
 +++ b/res/values-pt-rBR/strings.xml
+@@ -687,7 +687,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Conecte-se à Internet para limitar o acesso à lista.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Conecte-se à Internet para remover membros da lista.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Conecte-se à Internet para interromper o compartilhamento.</string>
+-    <string name="label_info_sharing_modify_content">Qualquer pessoa com este link e um conta Microsoft pode ingressar e editar esta lista.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Qualquer pessoa em sua organização com este link pode ingressar e editar esta lista.</string>
+     <string name="label_info_supported_sharing_scenarios">Saiba mais sobre compartilhamento de lista.</string>
+     <string name="label_invite_notification_title">Convite da lista</string>
 @@ -699,7 +699,7 @@
      <string name="label_loading">Carregando...</string>
      <string name="label_loading_shared_list">Preparando a lista...</string>
@@ -1102,14 +1532,23 @@ index 48dfb31..258de41 100644
      <string name="share_link_subject_line">Ingresse na lista compartilhada %1$s por %2$s em %3$s</string>
      <string name="sign_out_warning">Quando você sair, sua conta neste dispositivo será esquecida até que você entre novamente.</string>
 -    <string name="signin_label_microsoft">Entre com uma conta Microsoft, corporativa ou de estudante.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Tarefa ignorada por %s dias</string>
      <string name="smart_list_all">Todas</string>
      <string name="smart_list_assigned_to_me">Atribuído a mim</string>
 diff --git a/res/values-pt-rPT/strings.xml b/res/values-pt-rPT/strings.xml
-index 7d4df60..b13a9c5 100644
+index 7d4df60..3bdd388 100644
 --- a/res/values-pt-rPT/strings.xml
 +++ b/res/values-pt-rPT/strings.xml
+@@ -703,7 +703,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Ligue-se à Internet para limitar o acesso à lista.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Ligue-se à Internet para remover membros da lista.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Ligue-se à Internet para parar a partilha.</string>
+-    <string name="label_info_sharing_modify_content">As pessoas com esta ligação e uma conta Microsoft podem aderir e editar esta lista.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Qualquer pessoa na sua organização com esta ligação pode aderir e editar esta lista.</string>
+     <string name="label_info_supported_sharing_scenarios">Saiba mais sobre partilha de listas.</string>
+     <string name="label_invite_notification_title">Convite de lista</string>
 @@ -715,7 +715,7 @@
      <string name="label_loading">A carregar...</string>
      <string name="label_loading_shared_list">A preparar a lista...</string>
@@ -1124,14 +1563,23 @@ index 7d4df60..b13a9c5 100644
      <string name="share_link_subject_line">Adira à lista partilhada \"%1$s\" criada por \"%2$s\" com o %3$s</string>
      <string name="sign_out_warning">Quando terminar sessão, iremos esquecer a sua conta neste dispositivo até iniciar sessão novamente.</string>
 -    <string name="signin_label_microsoft">Inicie sessão com uma conta Microsoft, escolar ou profissional.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Tarefa ignorada durante %s dias</string>
      <string name="smart_list_all">Tudo</string>
      <string name="smart_list_assigned_to_me">Atribuídas a mim</string>
 diff --git a/res/values-ro/strings.xml b/res/values-ro/strings.xml
-index 63fc26a..0d160f0 100644
+index 63fc26a..b8ad52e 100644
 --- a/res/values-ro/strings.xml
 +++ b/res/values-ro/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Conectați-vă la internet pentru a limita accesul la listă.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Conectați-vă la internet pentru a elimina membri ai listei.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Conectați-vă la internet pentru a opri partajarea.</string>
+-    <string name="label_info_sharing_modify_content">Oricine are acest link și un cont Microsoft vă poate alătura și edita această listă.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Orice persoană din organizația dvs. cu acest link vă poate alătura și edita această listă.</string>
+     <string name="label_info_supported_sharing_scenarios">Aflați mai multe despre partajarea listelor.</string>
+     <string name="label_invite_notification_title">Invitație la listă</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">Se încarcă...</string>
      <string name="label_loading_shared_list">Pregătim lista...</string>
@@ -1146,14 +1594,23 @@ index 63fc26a..0d160f0 100644
      <string name="share_link_subject_line">Alăturați-vă listei partajate \"%1$s\" create de \"%2$s\" în %3$s</string>
      <string name="sign_out_warning">Când vă deconectați, vom uita contul dvs. de pe acest dispozitiv până când vă conectați din nou.</string>
 -    <string name="signin_label_microsoft">Conectați-vă cu un cont de la locul de muncă sau de la școală sau cu un cont Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Activitate ignorată timp de %s zile</string>
      <string name="smart_list_all">Toate</string>
      <string name="smart_list_assigned_to_me">Atribuite mie</string>
 diff --git a/res/values-ru/strings.xml b/res/values-ru/strings.xml
-index 4100075..a27634e 100644
+index 4100075..e213433 100644
 --- a/res/values-ru/strings.xml
 +++ b/res/values-ru/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Чтобы ограничить доступ к списку, подключитесь к Интернету.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Чтобы удалить участников списка, подключитесь к Интернету.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Чтобы отменить общий доступ, подключитесь к Интернету.</string>
+-    <string name="label_info_sharing_modify_content">Присоединиться к списку и изменить его сможет любой, у кого есть эта ссылка и учетная запись Майкрософт.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Присоединиться к списку и изменять его сможет любой сотрудник вашей организации, у кого есть эта ссылка.</string>
+     <string name="label_info_supported_sharing_scenarios">Подробнее о предоставлении доступа к спискам.</string>
+     <string name="label_invite_notification_title">Приглашение в список</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">Загрузка…</string>
      <string name="label_loading_shared_list">Подготовка списка...</string>
@@ -1168,14 +1625,23 @@ index 4100075..a27634e 100644
      <string name="share_link_subject_line">Присоединитесь к общему списку \"%1$s\", созданному пользователем %2$s в %3$s</string>
      <string name="sign_out_warning">После выхода из учетной записи сведения о ней будут удалены с этого устройства до следующего входа.</string>
 -    <string name="signin_label_microsoft">Войти с помощью рабочей или учебной учетной записи либо учетной записи Майкрософт.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Задача пропущена на %s дн.</string>
      <string name="smart_list_all">Все</string>
      <string name="smart_list_assigned_to_me">Назначен мне</string>
 diff --git a/res/values-sk/strings.xml b/res/values-sk/strings.xml
-index afc9891..e34bf6b 100644
+index afc9891..a3bcfeb 100644
 --- a/res/values-sk/strings.xml
 +++ b/res/values-sk/strings.xml
+@@ -566,7 +566,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Ak chcete obmedziť prístup k zoznamu, pripojte sa na internet.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Ak chcete odobrať členov zoznamu, pripojte sa na internet.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Ak chcete zastaviť zdieľanie, pripojte sa na internet.</string>
+-    <string name="label_info_sharing_modify_content">Pridať sa a upravovať tento zoznam môže každý s týmto prepojením a kontom Microsoft.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Pridať sa a upravovať tento zoznam môže každý z vašej organizácie s týmto prepojením.</string>
+     <string name="label_info_supported_sharing_scenarios">Ďalšie informácie o zdieľaní zoznamov.</string>
+     <string name="label_invite_notification_title">Zaradiť pozvánku do zoznamu</string>
 @@ -578,7 +578,7 @@
      <string name="label_loading">Načítava sa...</string>
      <string name="label_loading_shared_list">Zoznam sa pripravuje...</string>
@@ -1190,14 +1656,23 @@ index afc9891..e34bf6b 100644
      <string name="share_link_subject_line">Pridajte sa k zdieľanému zoznamu %1$s, ktorý vytvoril/-a %2$s v aplikácii %3$s</string>
      <string name="sign_out_warning">Po vašom odhlásení bude konto na tomto zariadení zabudnuté až do nasledujúceho prihlásenia.</string>
 -    <string name="signin_label_microsoft">Prihláste sa pomocou pracovného konta, školského konta alebo konta Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Úloha bola preskočená na %s d</string>
      <string name="smart_list_all">Všetko</string>
      <string name="smart_list_assigned_to_me">Priradené mne</string>
 diff --git a/res/values-sl/strings.xml b/res/values-sl/strings.xml
-index 025a0fe..6353042 100644
+index 025a0fe..1d6a707 100644
 --- a/res/values-sl/strings.xml
 +++ b/res/values-sl/strings.xml
+@@ -566,7 +566,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Če želite omejiti dostop do seznama, vzpostavite povezavo z internetom.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Če želite odstraniti člane seznama, vzpostavite povezavo z internetom.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Če želite ustaviti skupno rabo, vzpostavite povezavo z internetom.</string>
+-    <string name="label_info_sharing_modify_content">Vsakdo s to povezavo in Microsoftov račun se lahko pridruži in ureja ta seznam.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Vsak v vaši organizaciji s to povezavo se lahko pridruži in uredi ta seznam.</string>
+     <string name="label_info_supported_sharing_scenarios">Več informacij o skupni rabi seznama.</string>
+     <string name="label_invite_notification_title">Navedi povabilo</string>
 @@ -578,7 +578,7 @@
      <string name="label_loading">Nalaganje …</string>
      <string name="label_loading_shared_list">Pripravljamo seznam ...</string>
@@ -1212,14 +1687,23 @@ index 025a0fe..6353042 100644
      <string name="share_link_subject_line">Pridružite se seznamu v skupni rabi »%1$s«, ki ga je oseba »%2$s« ustvarila v aplikaciji %3$s</string>
      <string name="sign_out_warning">Ko se izpišete, bomo pozabili vaš račun v tej napravi, dokler se ne vpišete znova.</string>
 -    <string name="signin_label_microsoft">Vpišite se s službenim, šolskim ali Microsoftovim računom.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Opravilo bo preskočeno za toliko dni: %s</string>
      <string name="smart_list_all">Vse</string>
      <string name="smart_list_assigned_to_me">Dodeljeno meni</string>
 diff --git a/res/values-sq/strings.xml b/res/values-sq/strings.xml
-index 926fd2e..d179f3a 100644
+index 926fd2e..69ebb2c 100644
 --- a/res/values-sq/strings.xml
 +++ b/res/values-sq/strings.xml
+@@ -558,7 +558,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Lidhu me internetin për të kufizuar qasjen e listës.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Lidhu me internetin për të hequr anëtarët e listës.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Lidhu me internetin për të ndaluar bashkëndarjen.</string>
+-    <string name="label_info_sharing_modify_content">Kushdo që ka këtë lidhje dhe një llogari të Microsoft mund të bashkohet dhe ta redaktojë këtë listë.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Kushdo në organizatën tënde që ka këtë lidhje mund të bashkohet dhe ta redaktojë këtë listë.</string>
+     <string name="label_info_supported_sharing_scenarios">Mëso më shumë rreth bashkëndarjes së listës.</string>
+     <string name="label_invite_notification_title">Ftesë për në listë</string>
 @@ -570,7 +570,7 @@
      <string name="label_loading">Duke u ngarkuar...</string>
      <string name="label_loading_shared_list">Duke përgatitur listën...</string>
@@ -1234,14 +1718,23 @@ index 926fd2e..d179f3a 100644
      <string name="share_link_subject_line">Bashkohu në listën e bashkëndarë \"%1$s\" nga \"%2$s\" në %3$s</string>
      <string name="sign_out_warning">Kur të dalësh, do ta harrojmë llogarinë tënde në këtë pajisje derisa të hysh sërish.</string>
 -    <string name="signin_label_microsoft">Hyr me një llogari të punës, të shkollës ose të Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Detyra u kapërcye për %s ditë</string>
      <string name="smart_list_all">Të gjitha</string>
      <string name="smart_list_assigned_to_me">Caktuar për mua</string>
 diff --git a/res/values-sr-rRS/strings.xml b/res/values-sr-rRS/strings.xml
-index 297150f..351b52b 100644
+index 297150f..11b4567 100644
 --- a/res/values-sr-rRS/strings.xml
 +++ b/res/values-sr-rRS/strings.xml
+@@ -488,7 +488,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Povežite se sa internetom da biste ograničili pristup listi.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Povežite se sa internetom da biste uklonili članove liste.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Povežite se sa internetom da biste zaustavili deljenje.</string>
+-    <string name="label_info_sharing_modify_content">Svako ko ima ovu vezu i Microsoft nalog može da se pridruži i uredi ovu listu.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Svako u organizaciji ko ima ovu vezu može da se pridruži i uredi ovu listu.</string>
+     <string name="label_info_supported_sharing_scenarios">Saznajte više o deljenju liste.</string>
+     <string name="label_invite_notification_title">Poziv na listu</string>
 @@ -500,7 +500,7 @@
      <string name="label_loading">Učitavanje...</string>
      <string name="label_loading_shared_list">Pripremanje liste...</string>
@@ -1256,12 +1749,12 @@ index 297150f..351b52b 100644
      <string name="share_link_subject_line">Pridružite se deljenoj listi „%1$s\" čiji je vlasnik „%2$s\" u aplikaciji %3$s</string>
      <string name="sign_out_warning">Kada se odjavite, zaboravićemo vaš nalog na ovom uređaju dok se ponovo ne prijavite.</string>
 -    <string name="signin_label_microsoft">Prijavite se pomoću poslovnog, školskog ili Microsoft naloga.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Zadatak je preskočen na %s dana</string>
      <string name="smart_list_all">Sve</string>
      <string name="smart_list_assigned_to_me">Dodeljeno meni</string>
 diff --git a/res/values-sv/strings.xml b/res/values-sv/strings.xml
-index f3d7949..592dd19 100644
+index f3d7949..0ad955b 100644
 --- a/res/values-sv/strings.xml
 +++ b/res/values-sv/strings.xml
 @@ -79,6 +79,16 @@
@@ -1297,6 +1790,15 @@ index f3d7949..592dd19 100644
  %1$s tas bort."</string>
      <string name="intune_allowed_account_explanation">Din organisation tillåter endast att vissa konton loggar in på appen.</string>
      <string name="intune_allowed_accounts_description">Endast kontona i listan kan loggas in.</string>
+@@ -577,7 +587,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Anslut till Internet för att begränsa åtkomsten till listan.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Anslut till Internet för att ta bort listmedlemmar.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Anslut till Internet för att sluta dela.</string>
+-    <string name="label_info_sharing_modify_content">Alla med den här länken och en Microsoft-konto kan ansluta till och redigera den här listan.</string>
++    <string name="label_info_sharing_modify_content">Alla med den här länken och ett konto på samma server kan gå med i och redigera listan.</string>
+     <string name="label_info_sharing_modify_content_AAD">Alla i organisationen som har den här länken kan ansluta till och redigera den här listan.</string>
+     <string name="label_info_supported_sharing_scenarios">Läs mer om listdelning.</string>
+     <string name="label_invite_notification_title">Listinbjudan</string>
 @@ -589,7 +599,7 @@
      <string name="label_loading">Läser in...</string>
      <string name="label_loading_shared_list">Listan förbereds...</string>
@@ -1311,7 +1813,7 @@ index f3d7949..592dd19 100644
      <string name="share_link_subject_line">Anslut till den delade listan %1$s av %2$s i %3$s</string>
      <string name="sign_out_warning">När du loggar ut glömmer vi ditt konto på den här enheten tills du loggar in igen.</string>
 -    <string name="signin_label_microsoft">Logga in med ett arbets- eller skolkonto eller ett Microsoft-konto.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Logga in med ett konto på din To Do-server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Uppgiften hoppades över i %s dagar</string>
      <string name="smart_list_all">Alla</string>
      <string name="smart_list_assigned_to_me">Tilldelat till mig</string>
@@ -1344,9 +1846,18 @@ index f3d7949..592dd19 100644
      <string name="whatsnew_widget_title">Anpassa din To Do-widget</string>
      <string name="widget_config_font_large">Stor</string>
 diff --git a/res/values-sw/strings.xml b/res/values-sw/strings.xml
-index 12e0447..ce964f5 100644
+index 12e0447..fda9454 100644
 --- a/res/values-sw/strings.xml
 +++ b/res/values-sw/strings.xml
+@@ -444,7 +444,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Unganisha kwenye intaneti ili kupunguza ufikivu wa orodha.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Unganisha kwenye intaneti ili kuondoa wanachama wa orodha.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Unganisha kwenye intaneti ili kuacha kushiriki.</string>
+-    <string name="label_info_sharing_modify_content">Yeyote aliye na kiungo hiki na akaunti ya Microsoft anaweza kujiunga na kuhariri orodha hii.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Mtu yeyote aliye katika shirika lako anayeweza kufikia kiungo hiki anaweza kujiunga na kuhariri orodha hii.</string>
+     <string name="label_info_supported_sharing_scenarios">Learn more about list sharing.</string>
+     <string name="label_invite_notification_title">Orodhesha mwaliko</string>
 @@ -456,7 +456,7 @@
      <string name="label_loading">Inapakia...</string>
      <string name="label_loading_shared_list">Inatayarisha orodha...</string>
@@ -1361,14 +1872,23 @@ index 12e0447..ce964f5 100644
      <string name="share_link_subject_line">Tafadhali jiunge kwenye orodha iliyoshirikiwa \"%1$s\" kufikia \"%2$s\" katika %3$s</string>
      <string name="sign_out_warning">Unapotoka tutasahau akaunti yako kwenye kifaa hiki hadi unapoingia tena.</string>
 -    <string name="signin_label_microsoft">Ingia ukitumia akaunti ya Microsoft ya kazini au shuleni.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="smart_list_all">All</string>
      <string name="smart_list_assigned_to_me">Ulizotengewa</string>
      <string name="smart_list_completed">Completed</string>
 diff --git a/res/values-ta/strings.xml b/res/values-ta/strings.xml
-index 1b7e8fd..2dce1bc 100644
+index 1b7e8fd..f78fefb 100644
 --- a/res/values-ta/strings.xml
 +++ b/res/values-ta/strings.xml
+@@ -558,7 +558,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">பட்டியலின் அணுகலை வரம்பிட, இணையத்துடன் இணைக்கவும்.</string>
+     <string name="label_info_sharing_connection_required_remove_member">பட்டியல் உறுப்பினர்களை அகற்ற, இணையத்துடன் இணைக்கவும்.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">பகிர்வதை நிறுத்த, இணையத்துடன் இணைக்கவும்.</string>
+-    <string name="label_info_sharing_modify_content">இந்த இணைப்பு மற்றும் Microsoft கணக்கைக் கொண்ட எவரும் இந்தப் பட்டியலில் சேரலாம் மற்றும் திருத்தலாம்.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">இந்த இணைப்புடன் உங்கள் நிறுவனத்தில் உள்ள எவரும் இந்தப் பட்டியலைப் பார்க்கலாம் மற்றும் திருத்தலாம்.</string>
+     <string name="label_info_supported_sharing_scenarios">பட்டியல் பகிர்தல் பற்றி மேலும் அறிக.</string>
+     <string name="label_invite_notification_title">பட்டியல் அழைப்பு</string>
 @@ -570,7 +570,7 @@
      <string name="label_loading">ஏற்றுகிறது...</string>
      <string name="label_loading_shared_list">பட்டியல் தயாராகிறது...</string>
@@ -1383,14 +1903,23 @@ index 1b7e8fd..2dce1bc 100644
      <string name="share_link_subject_line">%3$s-இல் \"%2$s\"-இன் \"%1$s\" பகிர்ந்தப் பட்டியலில் இணையவும்</string>
      <string name="sign_out_warning">நீங்கள் வெளியேறும் போது, மீண்டும் உள்நுழையும் வரை இந்தச் சாதனத்தில் உங்கள் கணக்கை மறந்துவிடுவோம்.</string>
 -    <string name="signin_label_microsoft">பணி, பள்ளி அல்லது Microsoft கணக்கு மூலம் உள்நுழையவும்.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">%s நாட்களுக்கு பணி தவிர்க்கப்பட்டது</string>
      <string name="smart_list_all">அனைத்தும்</string>
      <string name="smart_list_assigned_to_me">எனக்கு ஒதுக்கியது</string>
 diff --git a/res/values-te/strings.xml b/res/values-te/strings.xml
-index a2a7cb9..2201316 100644
+index a2a7cb9..4643220 100644
 --- a/res/values-te/strings.xml
 +++ b/res/values-te/strings.xml
+@@ -558,7 +558,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">జాబితా యాక్సెస్‌ను పరిమితం చేయడం కోసం ఇంటర్నెట్‌కు అనుసంధానించండి.</string>
+     <string name="label_info_sharing_connection_required_remove_member">జాబితా సభ్యులను తీసివేయడం కోసం ఇంటర్నెట్‌కు అనుసంధానించండి.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">భాగస్వామ్యం చేయడాన్ని ఆపివేయడం కోసం ఇంటర్నెట్‌కు అనుసంధానించండి.</string>
+-    <string name="label_info_sharing_modify_content">ఈ లింక్‌ను, Microsoft అకౌంట్‌‌ను కలిగి ఉన్న ఎవరైనా ఈ జాబితాలో చేరవచ్చు, సవరించవచ్చు.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">ఈ లింక్‌ను కలిగి ఉన్న మీ సంస్థలోని ఎవరైనా ఈ జాబితాలో చేరవచ్చు మరియు దీన్ని సవరించవచ్చు.</string>
+     <string name="label_info_supported_sharing_scenarios">జాబితా భాగస్వామ్యం గురించి మరింత తెలుసుకోండి.</string>
+     <string name="label_invite_notification_title">ఆహ్వానాన్ని జాబితా చేయి</string>
 @@ -570,7 +570,7 @@
      <string name="label_loading">లోడ్ అవుతోంది...</string>
      <string name="label_loading_shared_list">జాబితాని సిద్ధం చేస్తోంది...</string>
@@ -1405,14 +1934,23 @@ index a2a7cb9..2201316 100644
      <string name="share_link_subject_line">దయచేసి %3$sలో \"%2$s\" సృష్టించిన భాగస్వామ్య జాబితా \"%1$s\"లో చేరండి</string>
      <string name="sign_out_warning">మీరు సైన్ అవుట్ చేసిన తర్వాత, మీరు మళ్లీ సైన్ ఇన్ చేసే వరకు ఈ పరికరంలో మేము మీ ఖాతాని మర్చిపోతాము.</string>
 -    <string name="signin_label_microsoft">కార్యాలయం, పాఠశాల లేదా Microsoft ఖాతాతో సైన్ ఇన్ చేయండి.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">%s రోజుల పాటు విధి దాటవేయబడింది</string>
      <string name="smart_list_all">అన్నీ</string>
      <string name="smart_list_assigned_to_me">నాకు కేటాయించినవి</string>
 diff --git a/res/values-th/strings.xml b/res/values-th/strings.xml
-index e22b2cd..64c44dc 100644
+index e22b2cd..f77788d 100644
 --- a/res/values-th/strings.xml
 +++ b/res/values-th/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">เชื่อมต่ออินเทอร์เน็ตเพื่อจำกัดการเข้าถึงรายการ</string>
+     <string name="label_info_sharing_connection_required_remove_member">เชื่อมต่อกับอินเทอร์เน็ตเพื่อนำสมาชิกในรายการออก</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">เชื่อมต่อกับอินเทอร์เน็ตเพื่อหยุดการแชร์</string>
+-    <string name="label_info_sharing_modify_content">ทุกคนที่มีลิงก์นี้และบัญชี Microsoftสามารถเข้าร่วมและแก้ไขรายการนี้ได้</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">ทุกคนในองค์กรของคุณที่มีลิงก์นี้สามารถเข้าร่วมและแก้ไขรายการนี้ได้</string>
+     <string name="label_info_supported_sharing_scenarios">เรียนรู้เพิ่มเติมเกี่ยวกับการแชร์รายการ</string>
+     <string name="label_invite_notification_title">คำเชิญเข้าร่วมรายการ</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">กำลังโหลด...</string>
      <string name="label_loading_shared_list">กำลังเตรียมรายการให้พร้อม...</string>
@@ -1427,14 +1965,23 @@ index e22b2cd..64c44dc 100644
      <string name="share_link_subject_line">โปรดเข้าร่วมรายการที่แชร์ %1$sโดย %2$s ใน %3$s</string>
      <string name="sign_out_warning">เมื่อคุณลงชื่อออก เราจะลืมบัญชีของคุณบนอุปกรณ์นี้ได้จนกว่าคุณจะลงชื่อเข้าใช้อีกครั้ง</string>
 -    <string name="signin_label_microsoft">ลงชื่อเข้าใช้ด้วยบัญชีที่ทำงาน โรงเรียน หรือ Microsoft</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">งานที่ข้ามไปเป็นเวลา %s วัน</string>
      <string name="smart_list_all">ทั้งหมด</string>
      <string name="smart_list_assigned_to_me">มอบหมายให้ฉัน</string>
 diff --git a/res/values-tr/strings.xml b/res/values-tr/strings.xml
-index 8a55717..77d493d 100644
+index 8a55717..d09713d 100644
 --- a/res/values-tr/strings.xml
 +++ b/res/values-tr/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">"Liste erişimini sınırlandırmak için İnternet'e bağlanın."</string>
+     <string name="label_info_sharing_connection_required_remove_member">"Liste üyelerini kaldırmak için İnternet'e bağlanın."</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">"Paylaşımı durdurmak için İnternet'e bağlanın."</string>
+-    <string name="label_info_sharing_modify_content">Bu bağlantıya sahip olan ve Microsoft hesabı bulunan herkes bu listeye katılabilir ve düzenleyebilir.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Kuruluşunuzda bu bağlantıya sahip olan herkes bu listeye katılabilir ve listeyi düzenleyebilir.</string>
+     <string name="label_info_supported_sharing_scenarios">Liste paylaşımı hakkında daha fazla bilgi edinin.</string>
+     <string name="label_invite_notification_title">Liste daveti</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">Yükleniyor...</string>
      <string name="label_loading_shared_list">Liste hazırlanıyor...</string>
@@ -1449,14 +1996,23 @@ index 8a55717..77d493d 100644
      <string name="share_link_subject_line">\"%2$s\" tarafından %3$s ile oluşturulan \"%1$s\" paylaşılan listesine katılın</string>
      <string name="sign_out_warning">Oturumu kapattığınızda, yeniden oturum açana kadar hesabınız bu cihazda unutulur.</string>
 -    <string name="signin_label_microsoft">İş, okul veya Microsoft hesabıyla oturum açın.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Görev %s gün atlandı</string>
      <string name="smart_list_all">Tümü</string>
      <string name="smart_list_assigned_to_me">Bana atanmış</string>
 diff --git a/res/values-uk/strings.xml b/res/values-uk/strings.xml
-index 88a77b9..0a00139 100644
+index 88a77b9..9e9d048 100644
 --- a/res/values-uk/strings.xml
 +++ b/res/values-uk/strings.xml
+@@ -566,7 +566,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Підключіться до Інтернету, щоб обмежити доступ до списку.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Підключіться до Інтернету, щоб вилучити учасників списку.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Підключіться до Інтернету, щоб скасувати спільний доступ.</string>
+-    <string name="label_info_sharing_modify_content">Будь-хто з цим посиланням і обліковим записом Microsoft може приєднатись і редагувати цей список.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Будь-хто з вашої організації з цим посиланням може приєднатися та редагувати цей список.</string>
+     <string name="label_info_supported_sharing_scenarios">Докладні відомості про спільний доступ до списків.</string>
+     <string name="label_invite_notification_title">Запрошення до списку</string>
 @@ -578,7 +578,7 @@
      <string name="label_loading">Завантаження...</string>
      <string name="label_loading_shared_list">Підготовка списку…</string>
@@ -1471,14 +2027,23 @@ index 88a77b9..0a00139 100644
      <string name="share_link_subject_line">Приєднуйтеся до спільного списку %1$s, який %2$s створив(ла) в %3$s</string>
      <string name="sign_out_warning">Коли ви вийдете, пристрій забуде ваш обліковий запис, доки ви не ввійдете знову.</string>
 -    <string name="signin_label_microsoft">Увійдіть за допомогою облікового запису Microsoft або робочого чи навчального облікового запису.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Завдання пропущено на %s дн.</string>
      <string name="smart_list_all">Усі</string>
      <string name="smart_list_assigned_to_me">Призначено мені</string>
 diff --git a/res/values-ur/strings.xml b/res/values-ur/strings.xml
-index 848812e..c720f22 100644
+index 848812e..89f89bf 100644
 --- a/res/values-ur/strings.xml
 +++ b/res/values-ur/strings.xml
+@@ -558,7 +558,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">فہرست تک رسائی کو محدود کرنے کیلئے انٹرنیٹ سے جڑیں۔</string>
+     <string name="label_info_sharing_connection_required_remove_member">فہرست کے اراکین کو ہٹانے کیلئے انٹرنیٹ سے جڑیں۔</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">حصہ داری روکنے کیلئے انٹرنیٹ سے جڑیں۔</string>
+-    <string name="label_info_sharing_modify_content">اس لنک تک رسائی اور Microsoft اکاؤنٹ رکھنے والا تنظیم کا کوئی بھی شخص فہرست میں شامل اور اس میں تدوین کر سکتا ہے۔</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">اس لنک تک رسائی رکھنے والا تنظیم کا کوئی بھی شخص فہرست میں شامل اور اس میں تدوین کر سکتا ہے۔</string>
+     <string name="label_info_supported_sharing_scenarios">فہرست کے اشتراک کے بارے میں مزید معلومات حاصل کریں۔</string>
+     <string name="label_invite_notification_title">دعوت نامے کی فہرست بنائیں</string>
 @@ -570,7 +570,7 @@
      <string name="label_loading">لوڈ ہو رہا ہے۔۔۔</string>
      <string name="label_loading_shared_list">فہرست تیار کر رہا ہے۔۔۔</string>
@@ -1493,14 +2058,23 @@ index 848812e..c720f22 100644
      <string name="share_link_subject_line">براہ مہربانی %3$s میں \"%2$s\" کی طرف سے حصہ دارانہ فہرست \"%1$s\" میں شامل ہوں</string>
      <string name="sign_out_warning">آپ کے سائن آؤٹ ہونے پر ہم اس آلہ پر آپ کے اکاؤنٹ کو بھول جائیں گے جب تک آپ دوبارہ سائن ان نہیں کرتے۔</string>
 -    <string name="signin_label_microsoft">ایک کام یا اسکول، یا Microsoft اکاؤنٹ کے ساتھ سائن ان کریں۔</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">ٹاسک کو %s دنوں کے لئے چھوڑ دیا گیا</string>
      <string name="smart_list_all">تمام</string>
      <string name="smart_list_assigned_to_me">مجھے تفویض کیا گیا</string>
 diff --git a/res/values-uz-rUZ/strings.xml b/res/values-uz-rUZ/strings.xml
-index 2a5d28b..6de7da1 100644
+index 2a5d28b..5d52fd5 100644
 --- a/res/values-uz-rUZ/strings.xml
 +++ b/res/values-uz-rUZ/strings.xml
+@@ -488,7 +488,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Roʻyxatga kirishni cheklash uchun internetga ulaning.</string>
+     <string name="label_info_sharing_connection_required_remove_member">A’zolar roʻyxatini olib tashlash uchun internetga ulaning.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Ulashuvni to‘xtatish uchun internetga ulaning.</string>
+-    <string name="label_info_sharing_modify_content">Bu havola va Microsoft hisobi egalari mazkur roʻyxatga kirishi va tahrirlashi mumkin.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Tashkilotingizda bu havola egalari mazkur roʻyxatga kirishi va tahrirlashi mumkin.</string>
+     <string name="label_info_supported_sharing_scenarios">Roʻyxatlarni ulashish haqida batafsil maʼlumot olish.</string>
+     <string name="label_invite_notification_title">Takliflar ro‘yxati</string>
 @@ -500,7 +500,7 @@
      <string name="label_loading">Yuklanmoqda...</string>
      <string name="label_loading_shared_list">Ro‘yxat tayyorlanmoqda...</string>
@@ -1515,14 +2089,23 @@ index 2a5d28b..6de7da1 100644
      <string name="share_link_subject_line">%3$s xizmatida \"%2$s\" ulashgan \"%1$s\" umumiy ro‘yxatga qo‘shiling</string>
      <string name="sign_out_warning">Tizimdan chiqsangiz ushbu qurilmada hisobingiz qayta kirguningizgacha unutiladi.</string>
 -    <string name="signin_label_microsoft">Microsoft, ishchi yoki maktab hisobi bilan kiring.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Vazifa %s kunga oʻtkazib yuborildi</string>
      <string name="smart_list_all">Hammasi</string>
      <string name="smart_list_assigned_to_me">Menga tayinlangan</string>
 diff --git a/res/values-vi/strings.xml b/res/values-vi/strings.xml
-index b095703..9f6f537 100644
+index b095703..8d8d6b1 100644
 --- a/res/values-vi/strings.xml
 +++ b/res/values-vi/strings.xml
+@@ -577,7 +577,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">Kết nối internet để giới hạn quyền truy nhập danh sách.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Kết nối internet để loại bỏ thành viên trong danh sách.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Kết nối internet để ngừng chia sẻ.</string>
+-    <string name="label_info_sharing_modify_content">Bất cứ ai có liên kết này và tài khoản Microsoft đều có thể tham gia và chỉnh sửa danh sách này.</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Bất cứ ai trong tổ chức của bạn có liên kết này đều có thể tham gia và chỉnh sửa danh sách này.</string>
+     <string name="label_info_supported_sharing_scenarios">Tìm hiểu thêm về chia sẻ danh sách.</string>
+     <string name="label_invite_notification_title">Lời mời danh sách</string>
 @@ -589,7 +589,7 @@
      <string name="label_loading">Đang tải...</string>
      <string name="label_loading_shared_list">Đang chuẩn bị danh sách...</string>
@@ -1537,14 +2120,23 @@ index b095703..9f6f537 100644
      <string name="share_link_subject_line">Vui lòng tham gia danh sách dùng chung \"%1$s\" do \"%2$s\" tạo trong %3$s</string>
      <string name="sign_out_warning">Khi bạn đăng xuất, chúng tôi sẽ không ghi nhớ tài khoản của bạn trên thiết bị này cho đến khi bạn đăng nhập lại.</string>
 -    <string name="signin_label_microsoft">Đăng nhập bằng tài khoản cơ quan, trường học hoặc Microsoft.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Đã bỏ qua nhiệm vụ trong %s ngày</string>
      <string name="smart_list_all">Tất cả</string>
      <string name="smart_list_assigned_to_me">Đã giao cho tôi</string>
 diff --git a/res/values-zh-rCN/strings.xml b/res/values-zh-rCN/strings.xml
-index 2175c5a..8f0b6d4 100644
+index 2175c5a..51e44f0 100644
 --- a/res/values-zh-rCN/strings.xml
 +++ b/res/values-zh-rCN/strings.xml
+@@ -696,7 +696,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">连接到 Internet 以限制列表访问权限。</string>
+     <string name="label_info_sharing_connection_required_remove_member">连接到 Internet 以删除列表成员。</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">连接到 Internet 以停止共享。</string>
+-    <string name="label_info_sharing_modify_content">拥有此链接和Microsoft 帐户的任何人都可以加入和编辑此列表。</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">组织中拥有此链接的任何人都可以加入和编辑此列表。</string>
+     <string name="label_info_supported_sharing_scenarios">了解有关列表共享的更多信息。</string>
+     <string name="label_invite_notification_title">列表邀请</string>
 @@ -708,7 +708,7 @@
      <string name="label_loading">加载中...</string>
      <string name="label_loading_shared_list">正在准备列表...</string>
@@ -1559,14 +2151,23 @@ index 2175c5a..8f0b6d4 100644
      <string name="share_link_subject_line">请在 %3$s 中加入\"%2$s\"的共享列表\"%1$s\"</string>
      <string name="sign_out_warning">注销后，此设备不会记住你的帐户，直到你再次登录为止。</string>
 -    <string name="signin_label_microsoft">请使用工作帐户、学校帐户或 Microsoft 帐户登录。</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">已跳过任务 %s 天</string>
      <string name="smart_list_all">全部</string>
      <string name="smart_list_assigned_to_me">已分配给我</string>
 diff --git a/res/values-zh-rTW/strings.xml b/res/values-zh-rTW/strings.xml
-index 580ff4f..0d14103 100644
+index 580ff4f..b91dade 100644
 --- a/res/values-zh-rTW/strings.xml
 +++ b/res/values-zh-rTW/strings.xml
+@@ -707,7 +707,7 @@
+     <string name="label_info_sharing_connection_required_limit_access">連線到網際網路以限制清單存取。</string>
+     <string name="label_info_sharing_connection_required_remove_member">連線到網際網路以移除清單成員。</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">連線到網際網路以停止共用。</string>
+-    <string name="label_info_sharing_modify_content">擁有此連結和Microsoft 帳戶的任何人都可以加入和編輯此清單。</string>
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">組織中擁有此連結的任何人都可以加入和編輯此清單。</string>
+     <string name="label_info_supported_sharing_scenarios">深入了解清單共用。</string>
+     <string name="label_invite_notification_title">清單邀請</string>
 @@ -719,7 +719,7 @@
      <string name="label_loading">正在載入...</string>
      <string name="label_loading_shared_list">正在準備清單...</string>
@@ -1581,7 +2182,7 @@ index 580ff4f..0d14103 100644
      <string name="share_link_subject_line">請加入 \"%2$s\" 在 %3$s 所建立的清單 \"%1$s\"</string>
      <string name="sign_out_warning">除非您重新登入，否則此裝置將不會在您登出時記住您的帳戶。</string>
 -    <string name="signin_label_microsoft">使用公司、學校或 Microsoft 帳戶登入。</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">已跳過工作 %s 天</string>
      <string name="smart_list_all">全部</string>
      <string name="smart_list_assigned_to_me">指派給我</string>
@@ -1601,7 +2202,7 @@ index 7dcd5c3..fcbe2a6 100644
      <id name="action_bar_activity_content" />
      <id name="action_bar_carousel" />
 diff --git a/res/values/strings.xml b/res/values/strings.xml
-index 6563cfb..b4446a2 100644
+index 6563cfb..6b6e878 100644
 --- a/res/values/strings.xml
 +++ b/res/values/strings.xml
 @@ -99,6 +99,16 @@
@@ -1664,7 +2265,17 @@ index 6563cfb..b4446a2 100644
  %1$s will be removed."</string>
      <string name="intune_allowed_account_explanation">Your organization only allows certain accounts to sign in to this app.</string>
      <string name="intune_allowed_accounts_description">Only the listed accounts may sign-in.</string>
-@@ -786,7 +796,8 @@
+@@ -774,7 +784,8 @@
+     <string name="label_info_sharing_connection_required_limit_access">Connect to the internet to limit list access.</string>
+     <string name="label_info_sharing_connection_required_remove_member">Connect to the internet to remove list members.</string>
+     <string name="label_info_sharing_connection_required_stop_sharing">Connect to the internet to stop sharing.</string>
+-    <string name="label_info_sharing_modify_content">Anyone with this link and a Microsoft account can join and edit this list.</string>
++    <!-- PATCH: share screen text for our server (all languages; Swedish translated) -->
++    <string name="label_info_sharing_modify_content">Anyone with this link and an account on the same server can join and edit this list.</string>
+     <string name="label_info_sharing_modify_content_AAD">Anyone in your organization with this link can join and edit this list.</string>
+     <string name="label_info_supported_sharing_scenarios">Learn more about list sharing.</string>
+     <string name="label_invite_notification_title">List invitation</string>
+@@ -786,7 +797,8 @@
      <string name="label_loading">Loading...</string>
      <string name="label_loading_shared_list">Getting list ready...</string>
      <string name="label_logging_out_hint">We’re just syncing your final changes. Hope you had a productive day!</string>
@@ -1674,16 +2285,17 @@ index 6563cfb..b4446a2 100644
      <string name="label_logout_inprogress">We are securely logging you out of the app. This may take a moment. Thank you for your patience</string>
      <string name="label_mark_as_important">Mark as important</string>
      <string name="label_mark_as_normal">Remove importance</string>
-@@ -1464,7 +1475,7 @@
+@@ -1464,7 +1476,8 @@
      <string name="share_link_subject_line">Please join shared list \"%1$s\" by \"%2$s\" in %3$s</string>
      <string name="side_sheet_behavior">com.microsoft.fluentui.drawer.SideSheetBehavior</string>
      <string name="sign_out_warning">"When you sign out we'll forget your account on this device until you sign in again."</string>
 -    <string name="signin_label_microsoft">Sign in with a work, school, or Microsoft account.</string>
-+    <string name="signin_label_microsoft">This is a patched version of Microsoft To Do with a custom server. An account at the custom server is required to sign in.</string>
++    <!-- PATCH: sign-in texts for our server (all languages; Swedish translated) -->
++    <string name="signin_label_microsoft">Sign in with an account on your To Do server.</string>
      <string name="skip_to_latest_task_skipped_multiple_days">Task skipped for %s days</string>
      <string name="smart_list_all">All</string>
      <string name="smart_list_assigned_to_me">Assigned to me</string>
-@@ -1548,8 +1559,8 @@
+@@ -1548,8 +1561,8 @@
      <string name="tab">Tab</string>
      <string name="tab_content_description">"  tab %1$d of %2$d"</string>
      <string name="tablist_description">Tab List</string>
@@ -1694,7 +2306,7 @@ index 6563cfb..b4446a2 100644
  Hide suggestions by tapping the three dots > Turn off suggestions."</string>
      <string name="task_autosuggest_heading">Add tasks in one tap</string>
      <string name="task_autosuggest_survey_comment_question">Please tell us more. What changes or improvements would you like to see?</string>
-@@ -1639,14 +1650,14 @@ Hide suggestions by tapping the three dots > Turn off suggestions."</string>
+@@ -1639,14 +1652,14 @@ Hide suggestions by tapping the three dots > Turn off suggestions."</string>
      <string name="wg_offline_ssp_install_required_message_ngms">To use your work or school account with this app, you must install the Microsoft Intune Company Portal app. Choose “Learn More” to determine where you can get the Company Portal app from.</string>
      <string name="wg_offline_ssp_removed_notify_system_wipe">Your organization has removed its data associated with this app because the Microsoft Intune Company Portal data or application was removed. This application will now close. To reconnect, you must sign-in with your work or school account.</string>
      <string name="wg_offline_ssp_removed_notify_wipe">Your organization has removed its data associated with this app because the Microsoft Intune Company Portal data or application was removed. To reconnect, you must sign-in with your work or school account.</string>

@@ -90,7 +90,12 @@ Ours: probably `PushNotifications:false`, `WunderlistImport:false`, `IsSharingDi
 ### Folder groups [seen]
 `POST /foldergroups` `{"OrderDateTime":"2026-11-29T06:03:42.0000000Z","Name":"Group"}` → 201
 `{"Id":"<id>","OrderDateTime":"...","Name":"Group"}`. Lists join a group via `ParentFolderGroupId`.
-Delta GET as above. PATCH/DELETE of groups [gap] (presumably `/foldergroups/<id>`).
+Delta GET as above. Rename: `PATCH /foldergroups/<id>` `{"Name":"..."}` → 200 group. Delete:
+`DELETE /foldergroups/<id>` → 204 when empty, **400** `{"error":{"code":"invalidRequest","message":"Folder Group is
+not empty","innerError":{"code":"FolderGroupNotEmpty"}}}` otherwise. "Ungroup lists" in the app sends the DELETE
+first and then moves each list out (`PATCH taskfolders/<id>` `{"ParentFolderGroupId":null}`), so at Microsoft the
+empty group stays. The app only offers "Delete group" for an empty group. Ours ungroups and deletes instead
+(the group disappears on "Ungroup lists", which is what the button suggests).
 
 ### Task folders (lists) [seen]
 `POST /taskfolders` request:
@@ -176,6 +181,11 @@ Server normalisations seen in responses (copy them):
      It reaches the app through the next task delta.
   Our server must do the same, including the next-date calculation for daily, weekly (WeekDays),
   monthly and yearly with `Interval`.
+  All types seen (2026-12-03, due Thu 2026-12-03, app requests): `Daily` → 12-04, `WeekDays` → Fri 12-04,
+  `Weekly` `["Thursday"]` → 12-10, `Monthly` → 2027-01-03, `Yearly` → 2027-12-03,
+  `{"Interval":2,"IntervalType":"Weeks","RecurrenceType":"Custom","WeekDays":["Monday","Thursday"]}` → Mon 12-14
+  (weeks start on `FirstDayOfWeek` Sunday). The app always sends `FirstDayOfWeek`, `Interval`, `IntervalType`
+  (null unless Custom) and `WeekDays` (`[]` when unused). These are test cases in `RecurrenceTests`.
 - HTML body: MS reformats with `\r\n`; returning the app's HTML unchanged should be fine.
 
 Moving a task to another list [seen]: `PATCH /tasks/<id>` `{"OrderDateTime":"...","ParentFolderId":"<newFolderId>"}`
@@ -186,7 +196,34 @@ when it appears in the new folder.
 
 `DELETE /tasks/<id>` → 204, empty body [seen].
 
-Not observed [gap]: `LinkedEntities`, attachments, assignments, sharing (all unused by us).
+Assignments and attachments: see below. Sharing: see "Shared lists" below.
+
+### Attachments [seen, 2026-12-03]
+- Upload: `POST /tasks/<id>/attachments`, `multipart/form-data` with two parts: `jsonMetadata`
+  (`application/json`, `{"Name":"attach-test.txt"}`) and `attachment` (the file, with its own `Content-Type`).
+  → 201 `{"Id":"<attId>","ContentType":"text/plain","Name":"attach-test.txt","LastModifiedDateTime":"...Z","Size":282}`
+  (`Size` is Microsoft's storage size, not the 16 bytes sent).
+- In the task they appear as **linked entities** (task GETs use `$expand=LinkedEntities`):
+  ```json
+  "LinkedEntities":[{"Id":"<attId>","WebLink":"/todob2/api/v1/tasks/<id>/attachments/<attId>/$value",
+    "EntityType":"file","EntitySubType":"exchange-file-attachment",
+    "Preview":{"PreviewText":null,"Size":282,"ContentType":"text/plain","LastModifiedDateTime":"...Z",
+               "ContentDescription":{"Label":"TXT","Type":null}},
+    "DisplayName":"attach-test.txt","ApplicationName":"Outlook"}]
+  ```
+- Download: `GET <WebLink>` (relative to the host) → 200, raw bytes, `Content-Type` of the file,
+  `Content-Disposition: attachment; filename=...; filename*=UTF-8''...`. The uploading device opens its local copy
+  (no request); another device downloads on the first tap and opens on the second.
+- Delete: `DELETE /tasks/<id>/linkedentities/<attId>` → 204.
+- Allowed in shared lists too (copied to every member's copy). The app once uploaded the same file twice, 2 s
+  apart (two POSTs, both 201): the other member then saw it twice. Not our problem to fix.
+
+### Assignments (shared lists) [seen, 2026-12-03]
+- `POST /tasks/<id>/assignments` `{"OrderDateTime":"...","Assignee":{"Id":"<userId>"}}` → 201
+  `{"Id":"<guid>","Assigner":{"Id":"<userId>",...null},"Assignee":{"Id":"<userId>",...null},"AssignedDateTime":"...Z","OrderDateTime":"..."}`
+  (user objects with `PrincipalName`, `DisplayName`, `SmtpAddress` null).
+- Embedded in the task as `"Assignments":[...]` (`[]` when none), **same guid in every member's copy**.
+- `DELETE /tasks/<id>/assignments/<guid>` → 204, from any member's copy. "Assigned to me" is computed by the app.
 
 ### Subtasks (steps) [seen]
 - `POST /tasks/<taskId>/subtasks` `{"OrderDateTime":"2026-11-29T12:06:42.6570000Z","IsCompleted":false,"Subject":"Steppy"}`
@@ -196,14 +233,78 @@ Not observed [gap]: `LinkedEntities`, attachments, assignments, sharing (all unu
 - Steps come down **embedded in the task** (`"Subtasks":[...]`) in task delta; a step change also bumps the
   parent task into the next delta.
 
+### Shared lists [seen, app 2.178, 2026-12-03]
+Captured with two accounts (owner A, member B) signed in to the same official app.
+
+**Model: every member has their own copy.** B's copy of the list has a **different folder Id** from A's, and
+every task in it has a different task Id per member too (a new folder Id again after leaving and re-joining).
+Steps (subtasks) keep the same Id in all copies. The server copies shared fields to every member's copy; each
+copy shows up in that member's own delta as a normal change. `CreatedWithLocalId` and task `OrderDateTime` are
+the same in every copy; `CreatedDateTime`, `ChangeKey` and the Ids are per copy.
+
+| Field | Shared or per member |
+|---|---|
+| List `Name`, `ThemeColor` (only the owner can change them; the app offers no rename to a member) | shared |
+| List `OrderDateTime`, `SortAscending`/`SortType`, `ParentFolderGroupId`, `AllExtensions` (grocery config) | per member |
+| Task `Subject`, `Body` (note), `Importance` (star), `DueDateTime`, `Status`/completion, `Subtasks` | shared |
+| Task `CommittedDay`/`CommittedOrder` (My Day), `IsReminderOn`/`ReminderDateTime` | per member |
+
+New task fields: `CreatedByUser` / `CompletedByUser` = `{"Id":"<userId>","PrincipalName":null,"DisplayName":null,
+"SmtpAddress":null}` (user id = the 16 hex chars of the account, as in `CID:`). Completing a task also sends
+`"IsReminderOn":false`. Folder fields: `IsSharedFolder` (true for owner and members), `IsOwner`,
+`SharingLink` (same link in every copy), `SharingStatus` = `NotShared` | `Open` | `Closed`.
+
+Calls (all relative to `todob2/api/v1/`):
+- **Share** (owner): `POST invitations` `{"TaskFolderId":"<folderId>"}` → 200 with the **whole folder**
+  (`IsSharedFolder:true`, `SharingStatus:"Open"`, `SharingLink:"https://to-do.microsoft.com/sharing?InvitationToken=<token>"`;
+  token 86 base64url chars).
+- **Invitation info**: `GET invitations/<token>` → 200 `{"FolderDisplayName","OwnerDisplayName","OwnerAvatarUrl",
+  "IsCrossTenant":false}`; unknown/revoked token → 404 `{"error":{"code":"itemNotFound","message":"Item not found"}}`
+  (app: "Can't join list"). The app asks this **with every signed-in account** (for its account chooser:
+  "Join list" → "Choose an account").
+- **Join**: `POST invitations/accept` `{"OrderDateTime":"<now>","InvitationToken":"<token>"}` → **201** with the
+  member's new folder (`IsOwner:false`, `SyncStatus:"InProgress"`, own Id). The tasks then come with the folder's
+  normal task delta.
+- **Members**: `GET taskfolders/<folderId>/SharingInfo` (each member with their own folder Id) →
+  `{"MemberList":[{"AvatarUrl","DisplayName","Id":"<userId>","IsOwner","TaskFolderId":"<caller's folderId>",
+  "Status":"Succeeded"}],"IsCrossTenant":false}`. `GET taskfolders/<id>/members` was not called.
+- **Limit access** (owner, switch in "Manage access"): `PATCH taskfolders/<id>` `{"SharingStatus":"Closed"}`; the
+  link stops working (404 above), members stay. Turning it off: `{"SharingStatus":"Open"}` → response has a
+  **new** `SharingLink` token. Members see the new `SharingStatus` in their folder delta.
+- **Remove member** (owner, X in the member list): `DELETE taskfolders/<ownerFolderId>/members/<userId>` → 204.
+  The member's copy is deleted at once: their next folder delta has `{"Id":"<folderId>","Reason":"deleted"}` (no task
+  tombstones), their writes to it get 404 `ErrorItemNotFound`, `SharingInfo` returns an empty `MemberList`.
+  But a task the removed member created right after removal (POST → 404) **still appeared in the owner's copy**
+  (with the member as `CreatedByUser`): a race or bug at Microsoft. Ours: refuse and change nothing.
+- **Leave** (member): `DELETE taskfolders/<memberFolderId>` → 204, i.e. the same call as deleting a list.
+- **Stop sharing** (owner): `DELETE invitations/<current token>`; Microsoft answered 500 twice, but the link
+  stopped working anyway and the owner's copy later came back as `IsSharedFolder:false`, `SharingStatus:"NotShared"`.
+  Sharing it again (`POST invitations`) worked and gave a new token.
+- **Owner deletes the shared list**: plain `DELETE taskfolders/<ownerFolderId>` → 204 (the app warns that all
+  members lose access). Every member's next folder delta has a tombstone for their copy (no task tombstones).
+- Task moved **into or out of** a shared list (`PATCH tasks/<id>` with the new `ParentFolderId`): the mover gets a
+  tombstone for the old Id and the task under a **new Id** each time (unlike a move between own lists, which keeps
+  the Id); `CreatedDateTime` and `CreatedWithLocalId` stay. The other member got it **only through realtime**
+  (`Created`/`Updated` with the full task of their own copy, then `Deleted`), no delta request in between: the
+  app applies realtime payloads directly. So for the server: a delete plus a create, notified per member.
+- **Recurring task completed by a member**: same as for one user (the task is advanced, same Id; a completed copy
+  with a new Id, `CompletedByUser` = the completer, `CreatedByUser` unchanged). Every member gets both in their
+  own copy, each copy with its own Ids.
+- Opening your **own** list's invitation link just opens the list (no accept call).
+- Assignments and attachments work in shared lists: see "Assignments" and "Attachments".
+- Changes reach the other member via the normal deltas and realtime, sometimes a minute or so later
+  (rename and colour arrived in separate syncs).
+
 ### Realtime push (`GET /realtime`) [seen]
 Long-lived **server-sent events** stream. Request header `long-polling: true`, `accept-encoding: identity`.
 Response `200`, `Content-Type: text/event-stream`. App reconnects about every minute. Events are JSON objects:
 ```json
 {"Type":"KeepAlive"}
 {"Id":"<entity id>","RequestId":"<X-Todo-Request-Id of the writer>","Operation":"Created|Updated|Deleted",
- "Type":"TaskFolder|Task|Setting|FolderGroup","Payload":{ <full object, {} for Deleted> }}
+ "Type":"TaskFolder|Task|Setting|FolderGroup|TaskFolderMember","Payload":{ <full object, {} for Deleted> }}
 ```
+`TaskFolderMember` (shared lists): `Id` = the member's user id, `Payload` = the member object (see "Shared
+lists"), `Operation` `Created` on join, `Deleted` on removal (payload filled in, not `{}`).
 The app syncs when it gets one. Minimal server option: keep-alives only plus sync on refresh; better: emit
 one event per change so the other phone syncs at once. (In the log the same event shows up many times.
 Either MS re-sends it or the capture logged it repeatedly; not relevant for our server.)
@@ -238,6 +339,5 @@ shape comes from code [code]:
 The user id is used as `CID:<id>` and in `CreatedByUser.Id` (16 hex uppercase at MS).
 
 ## 5. Open gaps (do if needed, still possible until 2027-06-30)
-- Folder group delete/rename; daily/monthly recurrence request shapes (same object, other `RecurrenceType`).
 - `NextLink` paging (more than 50 items).
 - `SyncStateInvalid` error body/status.

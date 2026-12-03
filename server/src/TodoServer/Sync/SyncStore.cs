@@ -5,8 +5,9 @@ using TodoServer.Data;
 
 namespace TodoServer.Sync;
 
-/// <summary>Who is calling: the signed-in user and the app instance (X-Todo-Request-Id header).</summary>
-public sealed record SyncContext(int UserPk, string UserId, string? RequestId);
+/// <summary>Who is calling: the signed-in user, the app instance (X-Todo-Request-Id header) and the server's
+/// public origin (https://host[/path], for links such as the sharing link).</summary>
+public sealed record SyncContext(int UserPk, string UserId, string? RequestId, string Origin = "");
 
 /// <summary>An error the app understands: {"error":{"code":..,"message":..}} (codes from syncnetgsw/b2).</summary>
 public sealed class SyncException(int status, string code, string message) : Exception(message)
@@ -28,7 +29,8 @@ public sealed class SyncException(int status, string code, string message) : Exc
 }
 
 /// <summary>Serialises all sync writes and delta reads (one process, two users: a single lock is plenty).
-/// Change numbers are therefore assigned and committed in order, so a delta never skips a change.</summary>
+/// Change numbers are therefore assigned and committed in order, so a delta never skips a change.
+/// It also covers writes into other users' copies of a shared list.</summary>
 public sealed class SyncLock
 {
     public SemaphoreSlim Semaphore { get; } = new(1, 1);
@@ -36,15 +38,17 @@ public sealed class SyncLock
 
 public sealed record DeltaResult(JsonArray Value, string Token);
 
-/// <summary>Lists (TaskFolder), tasks with their steps, folder groups and settings, with delta sync.</summary>
-public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub hub, TimeProvider time)
+/// <summary>Lists (TaskFolder), tasks with their steps, folder groups and settings, with delta sync.
+/// Shared lists: SyncStore.Sharing.cs.</summary>
+public sealed partial class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub hub, TimeProvider time)
 {
     public const string TypeFolder = "TaskFolder";
     public const string TypeTask = "Task";
     public const string TypeGroup = "FolderGroup";
     public const string TypeSetting = "Setting";
 
-    private static readonly HashSet<string> FolderOwned = ["Id", "ChangeKey", "IsDefaultFolder", "IsOwner", "IsSharedFolder"];
+    private static readonly HashSet<string> FolderOwned =
+        ["Id", "ChangeKey", "IsDefaultFolder", "IsOwner", "IsSharedFolder", "SharingLink", "SharingStatus"];
     private static readonly HashSet<string> TaskOwned =
     [
         "Id", "ChangeKey", "CreatedDateTime", "LastModifiedDateTime", "CreatedByUser", "CompletedByUser",
@@ -86,10 +90,16 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
         }
     }
 
-    private long NextSeq() => ++_user!.ChangeSeq;
+    /// <summary>Next change number of a user's sync data (the caller's, or another member's for shared lists).</summary>
+    private long NextSeq(int userPk) =>
+        userPk == _user!.Id ? ++_user.ChangeSeq : ++(db.Users.Find(userPk) ?? throw new InvalidOperationException("no user")).ChangeSeq;
 
     private void Notify(SyncContext ctx, string id, string operation, string type, JsonObject? payload) =>
-        _pending.Add((ctx.UserPk, new RealtimeEvent(id, ctx.RequestId, operation, type, payload)));
+        Notify(ctx.UserPk, ctx, id, operation, type, payload);
+
+    /// <summary>A realtime event for <paramref name="userPk"/>'s apps, caused by the caller's request.</summary>
+    private void Notify(int userPk, SyncContext ctx, string id, string operation, string type, JsonObject? payload) =>
+        _pending.Add((userPk, new RealtimeEvent(id, ctx.RequestId, operation, type, payload?.DeepClone().AsObject())));
 
     /// <summary>Every account has exactly one default list "Tasks" (IsDefaultFolder).</summary>
     private async Task EnsureDefaultFolderAsync(SyncContext ctx)
@@ -104,7 +114,7 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
             UserPk = ctx.UserPk,
             Kind = ItemKind.Folder,
             ItemId = id,
-            Seq = NextSeq(),
+            Seq = NextSeq(ctx.UserPk),
             Json = SyncJson.Serialize(SyncJson.NewFolder(id, "Tasks", isDefault: true)),
         });
     }
@@ -180,23 +190,23 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
 
     private void Save(SyncItem item, JsonObject json)
     {
-        item.Seq = NextSeq();
+        item.Seq = NextSeq(item.UserPk);
         item.Json = SyncJson.Serialize(json);
     }
 
-    private SyncItem Insert(SyncContext ctx, ItemKind kind, string id, string? folderId, JsonObject json)
+    private SyncItem Insert(int userPk, ItemKind kind, string id, string? folderId, JsonObject json, string? shareKey = null)
     {
-        var item = new SyncItem { UserPk = ctx.UserPk, Kind = kind, ItemId = id, FolderId = folderId, Json = "" };
+        var item = new SyncItem { UserPk = userPk, Kind = kind, ItemId = id, FolderId = folderId, Json = "", ShareKey = shareKey };
         Save(item, json);
         db.Items.Add(item);
         // An item that comes back into a scope (task moved back) must not also be reported deleted there.
-        db.Tombstones.Where(t => t.UserPk == ctx.UserPk && t.Kind == kind && t.ItemId == id && t.FolderId == folderId)
+        db.Tombstones.Where(t => t.UserPk == userPk && t.Kind == kind && t.ItemId == id && t.FolderId == folderId)
             .ExecuteDelete();
         return item;
     }
 
-    private void Bury(SyncContext ctx, ItemKind kind, string id, string? folderId) =>
-        db.Tombstones.Add(new Tombstone { UserPk = ctx.UserPk, Kind = kind, ItemId = id, FolderId = folderId, Seq = NextSeq() });
+    private void Bury(int userPk, ItemKind kind, string id, string? folderId) =>
+        db.Tombstones.Add(new Tombstone { UserPk = userPk, Kind = kind, ItemId = id, FolderId = folderId, Seq = NextSeq(userPk) });
 
     private static JsonObject Body(JsonObject? body) => body ?? throw SyncException.BadRequest("JSON body required");
 
@@ -211,7 +221,7 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
             var id = SyncJson.NewId();
             var folder = SyncJson.NewFolder(id, "", isDefault: false);
             SyncJson.Merge(folder, Body(body), FolderOwned);
-            Insert(ctx, ItemKind.Folder, id, null, folder);
+            Insert(ctx.UserPk, ItemKind.Folder, id, null, folder);
             Notify(ctx, id, "Created", TypeFolder, folder);
             return Task.FromResult(folder);
         });
@@ -221,10 +231,23 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
         {
             var item = await FindAsync(ctx, ItemKind.Folder, id, SyncException.FolderNotFound);
             var folder = SyncJson.Parse(item.Json);
-            SyncJson.Merge(folder, Body(body), FolderOwned);
+            var request = Body(body);
+            var share = await ShareOfFolderAsync(ctx.UserPk, id);
+            if (share is not null && !share.Value.Me.IsOwner)
+            {
+                // Name and theme belong to the owner (the app offers no rename to members).
+                foreach (var key in SharedFolderFields)
+                    request.Remove(key);
+            }
+            SyncJson.Merge(folder, request, FolderOwned);
+            bool owner = share is not null && share.Value.Me.IsOwner;
+            if (owner)
+                ApplySharingStatus(ctx, share!.Value.Folder, folder, request);
             folder["ChangeKey"] = SyncJson.NewChangeKey();
             Save(item, folder);
             Notify(ctx, id, "Updated", TypeFolder, folder);
+            if (owner)
+                await CopySharedFolderFieldsAsync(ctx, share!.Value, folder);
             return folder;
         });
 
@@ -234,14 +257,34 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
             var item = await FindAsync(ctx, ItemKind.Folder, id, SyncException.FolderNotFound);
             if (SyncJson.Bool(SyncJson.Parse(item.Json)["IsDefaultFolder"]))
                 throw new SyncException(StatusCodes.Status400BadRequest, "CantDeleteDefaultFolder", "The default list can't be deleted.");
-            db.Items.Remove(item);
-            // Its tasks go with it; devices drop them along with the list.
-            await db.Items.Where(i => i.UserPk == ctx.UserPk && i.Kind == ItemKind.Task && i.FolderId == id).ExecuteDeleteAsync();
-            await db.Tombstones.Where(t => t.UserPk == ctx.UserPk && t.Kind == ItemKind.Task && t.FolderId == id).ExecuteDeleteAsync();
-            Bury(ctx, ItemKind.Folder, id, null);
+            if (await ShareOfFolderAsync(ctx.UserPk, id) is { } share)
+            {
+                if (!share.Me.IsOwner)
+                {
+                    // A member deleting their copy = leaving the list (that's the call the app makes).
+                    await RemoveMemberAsync(ctx, share, share.Me);
+                    return true;
+                }
+                await UnshareAsync(ctx, share); // the owner deletes it for everyone
+            }
+            DeleteFolderItem(ctx.UserPk, item);
             Notify(ctx, id, "Deleted", TypeFolder, null);
             return true;
         });
+
+    /// <summary>Removes a list and its tasks from one user's data (with a tombstone for the list).</summary>
+    private void DeleteFolderItem(int userPk, SyncItem folder)
+    {
+        db.Items.Remove(folder);
+        // Its tasks go with it; devices drop them along with the list. Tasks loaded earlier in this request
+        // (e.g. unlinked from a share) are deleted below, so they must not be saved afterwards.
+        foreach (var e in db.ChangeTracker.Entries<SyncItem>().Where(e =>
+                     e.Entity.UserPk == userPk && e.Entity.Kind == ItemKind.Task && e.Entity.FolderId == folder.ItemId).ToList())
+            e.State = EntityState.Detached;
+        db.Items.Where(i => i.UserPk == userPk && i.Kind == ItemKind.Task && i.FolderId == folder.ItemId).ExecuteDelete();
+        db.Tombstones.Where(t => t.UserPk == userPk && t.Kind == ItemKind.Task && t.FolderId == folder.ItemId).ExecuteDelete();
+        Bury(userPk, ItemKind.Folder, folder.ItemId, null);
+    }
 
     // ------------------------------------------------------------------ folder groups
 
@@ -251,7 +294,7 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
             var id = SyncJson.NewId();
             var group = SyncJson.NewGroup(id);
             SyncJson.Merge(group, Body(body), GroupOwned);
-            Insert(ctx, ItemKind.Group, id, null, group);
+            Insert(ctx.UserPk, ItemKind.Group, id, null, group);
             Notify(ctx, id, "Created", TypeGroup, group);
             return Task.FromResult(group);
         });
@@ -284,7 +327,7 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
                 Save(f, folder);
                 Notify(ctx, f.ItemId, "Updated", TypeFolder, folder);
             }
-            Bury(ctx, ItemKind.Group, id, null);
+            Bury(ctx.UserPk, ItemKind.Group, id, null);
             Notify(ctx, id, "Deleted", TypeGroup, null);
             return true;
         });
@@ -311,8 +354,9 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
             }
             ApplyStatus(ctx, task, wasCompleted: false);
             SyncJson.NormalizeTask(task);
-            Insert(ctx, ItemKind.Task, id, folderId, task);
+            var item = Insert(ctx.UserPk, ItemKind.Task, id, folderId, task);
             Notify(ctx, id, "Created", TypeTask, task);
+            await ShareTaskAsync(ctx, item, task);
             return task;
         });
 
@@ -330,9 +374,11 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
             {
                 // Moving to another list keeps the Id; other devices see it vanish from the old list.
                 await RequireFolderAsync(ctx, newFolder);
-                Bury(ctx, ItemKind.Task, id, item.FolderId);
+                Bury(ctx.UserPk, ItemKind.Task, id, item.FolderId);
                 await db.Tombstones.Where(t => t.UserPk == ctx.UserPk && t.Kind == ItemKind.Task &&
                     t.ItemId == id && t.FolderId == newFolder).ExecuteDeleteAsync();
+                // Out of a shared list: the other members lose it (it gets copies again if the new list is shared).
+                await UnshareTaskAsync(ctx, item);
                 item.FolderId = newFolder;
             }
 
@@ -344,11 +390,13 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
             if (!wasCompleted && SyncJson.Str(task["Status"]) == "Completed" &&
                 task["Recurrence"] is JsonObject rec && !IsFalse(rec["CompletingWillTriggerAnotherRecurrence"]))
             {
-                CompleteRecurring(ctx, item, before, task);
+                var (copyItem, copy) = CompleteRecurring(ctx, item, before, task);
+                await ShareTaskAsync(ctx, copyItem, copy);
             }
 
             Save(item, task);
             Notify(ctx, id, "Updated", TypeTask, task);
+            await ShareTaskAsync(ctx, item, task);
             return task;
         });
 
@@ -357,8 +405,9 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
         {
             var item = await FindAsync(ctx, ItemKind.Task, id);
             db.Items.Remove(item);
-            Bury(ctx, ItemKind.Task, id, item.FolderId);
+            Bury(ctx.UserPk, ItemKind.Task, id, item.FolderId);
             Notify(ctx, id, "Deleted", TypeTask, null);
+            await UnshareTaskAsync(ctx, item);
             return true;
         });
 
@@ -390,9 +439,9 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
     /// <summary>
     /// What the service does when a recurring task is completed (seen in the captures): the task itself
     /// moves on to the next due date (same Id, not completed), and a new completed copy is created for the
-    /// history (CompletingWillTriggerAnotherRecurrence:false).
+    /// history (CompletingWillTriggerAnotherRecurrence:false). Returns the completed copy.
     /// </summary>
-    private void CompleteRecurring(SyncContext ctx, SyncItem item, JsonObject before, JsonObject task)
+    private (SyncItem Item, JsonObject Copy) CompleteRecurring(SyncContext ctx, SyncItem item, JsonObject before, JsonObject task)
     {
         var now = Now();
         var copyId = SyncJson.NewId();
@@ -405,7 +454,7 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
         copy["Recurrence"]!["CompletingWillTriggerAnotherRecurrence"] = false;
         foreach (var s in ((JsonArray)copy["Subtasks"]!).OfType<JsonObject>())
             s["Id"] = Guid.NewGuid().ToString();
-        Insert(ctx, ItemKind.Task, copyId, item.FolderId, copy);
+        var copyItem = Insert(ctx.UserPk, ItemKind.Task, copyId, item.FolderId, copy);
         Notify(ctx, copyId, "Created", TypeTask, copy);
 
         var dueStr = SyncJson.Str(task["DueDate"]) ?? SyncJson.DatePart(task["CompletedDateTime"]) ?? Recurrence.Format(Today());
@@ -432,6 +481,7 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
             task["ReminderDateTime"] = moved;
             task["IsReminderOn"] = before["IsReminderOn"]?.DeepClone();
         }
+        return (copyItem, copy);
     }
 
     // ------------------------------------------------------------------ subtasks (steps)
@@ -453,12 +503,13 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
         return (item, task, steps);
     }
 
-    private void SaveTask(SyncContext ctx, SyncItem item, JsonObject task)
+    private async Task SaveTaskAsync(SyncContext ctx, SyncItem item, JsonObject task)
     {
         // A step change bumps the parent task into the next delta (as the service does).
         Touch(task);
         Save(item, task);
         Notify(ctx, item.ItemId, "Updated", TypeTask, task);
+        await ShareTaskAsync(ctx, item, task);
     }
 
     public Task<JsonArray> ListSubtasksAsync(SyncContext ctx, string taskId) =>
@@ -470,7 +521,7 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
             var (item, task, steps) = await LoadTaskAsync(ctx, taskId);
             var step = NewSubtask(Body(body), Now());
             steps.Add(step);
-            SaveTask(ctx, item, task);
+            await SaveTaskAsync(ctx, item, task);
             return (JsonObject)step.DeepClone();
         });
 
@@ -487,7 +538,7 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
                 step["CompletedDateTime"] = Now();
             else if (!isCompleted)
                 step["CompletedDateTime"] = null;
-            SaveTask(ctx, item, task);
+            await SaveTaskAsync(ctx, item, task);
             return (JsonObject)step.DeepClone();
         });
 
@@ -498,7 +549,43 @@ public sealed class SyncStore(TodoDbContext db, SyncLock syncLock, RealtimeHub h
             var step = steps.OfType<JsonObject>().FirstOrDefault(s => SyncJson.Str(s["Id"]) == id)
                        ?? throw SyncException.ItemNotFound();
             steps.Remove(step);
-            SaveTask(ctx, item, task);
+            await SaveTaskAsync(ctx, item, task);
+            return true;
+        });
+
+    // ------------------------------------------------------------------ assignments (shared lists)
+
+    /// <summary>POST tasks/{id}/assignments {"OrderDateTime","Assignee":{"Id"}}: kept in the task's
+    /// "Assignments" array, same Id in every member's copy.</summary>
+    public Task<JsonObject> CreateAssignmentAsync(SyncContext ctx, string taskId, JsonObject? body) =>
+        WriteAsync(ctx, async () =>
+        {
+            var request = Body(body);
+            var assignee = SyncJson.Str(request["Assignee"]?["Id"]) ?? throw SyncException.BadRequest("Assignee.Id required");
+            var (item, task, _) = await LoadTaskAsync(ctx, taskId);
+            if (task["Assignments"] is not JsonArray list)
+                task["Assignments"] = list = new JsonArray();
+            var assignment = new JsonObject
+            {
+                ["Id"] = Guid.NewGuid().ToString(),
+                ["Assigner"] = SyncJson.UserRef(ctx.UserId),
+                ["Assignee"] = SyncJson.UserRef(assignee),
+                ["AssignedDateTime"] = Now(),
+                ["OrderDateTime"] = request["OrderDateTime"]?.DeepClone(),
+            };
+            list.Add(assignment);
+            await SaveTaskAsync(ctx, item, task);
+            return (JsonObject)assignment.DeepClone();
+        });
+
+    public Task<bool> DeleteAssignmentAsync(SyncContext ctx, string taskId, string id) =>
+        WriteAsync(ctx, async () =>
+        {
+            var (item, task, _) = await LoadTaskAsync(ctx, taskId);
+            var assignment = (task["Assignments"] as JsonArray)?.OfType<JsonObject>()
+                .FirstOrDefault(a => SyncJson.Str(a["Id"]) == id) ?? throw SyncException.ItemNotFound();
+            ((JsonArray)task["Assignments"]!).Remove(assignment);
+            await SaveTaskAsync(ctx, item, task);
             return true;
         });
 

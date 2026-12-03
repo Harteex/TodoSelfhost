@@ -125,6 +125,7 @@ Delta sync: `Prefer: odata.track-changes`; errors `SyncStateInvalid` / `SyncStat
 | `smali_classes3/com/microsoft/tokenshare/RemoteTokenShareConfiguration` | `l()` → returns at once: no `oneclient.sfx.ms` download, bundled `assets/ts_configuration.jwt` is used |
 | `xj/o` FileHelper, `xp/n` CommonUtils (smali_classes3), Intune `AppUtils` | hard-coded package name → `com.harteex.todos` |
 | `AndroidManifest.xml`, `res/xml/shortcuts.xml` | package, provider authorities, DYNAMIC_RECEIVER permission, shortcut targets; `TokenSharingService` disabled (other apps can't ask for our account/refresh token) |
+| Sharing links, `AndroidManifest.xml` `DeepLinkActivity` | extra intent filter `todo-selfhost://sharing` (the server's `/sharing` page button). No code change: `DeepLinkActivity.M0` only checks the host `sharing`, `deeplinks`→`TodoMainActivity`→ join dialog, `em/d` (SharingTokenUtils) reads `InvitationToken`. `mg/y` (only a telemetry event) still assumes Microsoft's link |
 
 ### Other Microsoft hosts
 None seen in traffic any more (2026-11-30: only our own server besides Google). Still in the code but

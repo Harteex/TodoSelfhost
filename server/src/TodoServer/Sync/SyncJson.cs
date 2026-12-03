@@ -20,6 +20,9 @@ internal static partial class SyncJson
     /// <summary>Opaque id, URL-safe (used in paths like /tasks/{id}).</summary>
     public static string NewId() => Base64Url(RandomNumberGenerator.GetBytes(18));
 
+    /// <summary>Invitation token for a sharing link (256 bits, URL-safe).</summary>
+    public static string NewToken() => Base64Url(RandomNumberGenerator.GetBytes(32));
+
     public static string NewChangeKey() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(12));
 
     private static string Base64Url(byte[] b) => Convert.ToBase64String(b).TrimEnd('=').Replace('+', '-').Replace('/', '_');

@@ -14,6 +14,9 @@ The login.live.com-style OAuth2 sign-in the app's WebView uses, the profile endp
 | `/todob2/api/v1/taskfolders`, `tasks`, `tasks/{id}/subtasks`, `foldergroups` | lists, tasks, steps, groups: delta GET + POST/PATCH/DELETE |
 | `/todob2/api/v1/settings`, `capabilities`, `PushNotifications/Devices` | settings (strings), fixed capabilities, push registration (ignored) |
 | `GET /todob2/api/v1/realtime` | change notifications for the user's other devices (one JSON object per line) |
+| `/todob2/api/v1/invitations`, `invitations/accept`, `invitations/{token}`, `taskfolders/{id}/SharingInfo`, `members` | shared lists (below) |
+| `/todob2/api/v1/tasks/{id}/assignments` | "Assign to" a member of a shared list |
+| `GET /sharing?InvitationToken=...` | page a sharing link opens: "Open in To Do" button → `todo-selfhost://sharing?...` |
 
 How sync works (`src/TodoServer/Sync/`): lists, tasks and groups are stored as the JSON objects the
 app sees (steps inside their task), so fields the app sends come back unchanged. Each write gets the
@@ -23,6 +26,16 @@ Everything comes in one page (the app's `maxPageSize=50` is ignored; tested with
 Sync JSON is gzip-compressed when the client asks (it does), but never `/realtime` or the sign-in/token
 responses. Completing a recurring task is done here, like the real service: the task moves to its next
 due date and a completed copy is added. Details: `../docs/protocol.md`.
+
+Shared lists (`Sync/SyncStore.Sharing.cs`), as Microsoft does them: users on the same server share a list by
+link. Every member has their own copy of the list and its tasks (own Ids; the copies of a task have the same
+`ShareKey`), and every write to a task in a shared list is copied to the other members' copies, except My Day
+and reminders, which stay per member. Name and theme belong to the owner; position, sorting and group are each
+member's own. The owner can limit access (the link stops working; opening it again makes a new link), remove
+members, stop sharing or delete the list for everyone; a member leaves by deleting their copy. The sharing link
+points to `/sharing` on this server (set `Todo:PublicBaseUrl` if the server is reached under another address
+than the one in the requests). Invitation tokens are kept out of the log. Deleting a user who owns a shared list
+leaves the members' copies as ordinary lists.
 
 ## Build, test, run
 
